@@ -19,8 +19,8 @@ Changes for the next release go here.
   removes it. Folders only group layers: each layer still blends on its own. Move Layer
   Up/Down steps a layer out of or into a folder at its edge. Folders are saved in `.ora` files
   and read from other applications' ORA layer groups.
-- The Mode button on the shape and Text tool toolbars shows **Ras.** or **Obj.** beside its
-  icon, so the current raster or object mode reads at a glance.
+- The Mode button on the shape and Text tool toolbars shows a **Ras.** or **Obj.** badge, the same
+  marker editable objects carry, so the current mode reads at a glance.
 
 ### Security
 

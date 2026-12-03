@@ -336,11 +336,10 @@ public sealed class TextTool : BaseTool
 
 		if (rasterize_mode_btn == null) {
 			rasterize_mode_btn = ToolBarDropDownButton.New ();
-			// Translators: abbreviations shown beside the Raster / Object mode icon on the toolbar.
 			rasterize_mode_btn.AddItem (Translations.GetString ("Raster — fuses to layer"), Pinta.Resources.Icons.LayerMergeDown, true,
-				Translations.GetString ("Painted into the active layer's pixels on commit. Immediately cut/move/erase like any artwork, but not editable later.")).ShortText = Translations.GetString ("Ras.");
+				Translations.GetString ("Painted into the active layer's pixels on commit. Immediately cut/move/erase like any artwork, but not editable later.")).BadgeLabel = EditableObjectBadge.RasterLabel;
 			rasterize_mode_btn.AddItem (Translations.GetString ("Object — editable later"), Pinta.Resources.Icons.LayerProperties, false,
-				Translations.GetString ("Stays a live, re-editable text object. Cutting, erasing, or filtering across it will rasterize it first.")).ShortText = Translations.GetString ("Obj.");
+				Translations.GetString ("Stays a live, re-editable text object. Cutting, erasing, or filtering across it will rasterize it first.")).BadgeLabel = EditableObjectBadge.ObjectLabel;
 
 			// Don't let the dropdown hold keyboard focus (like every other widget on this toolbar): the
 			// Text tool types with the keyboard, and a focused DropDown treats Space as "open the menu",

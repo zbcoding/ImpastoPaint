@@ -12,6 +12,7 @@ namespace Pinta.Core;
 public static class EditableObjectBadge
 {
 	public const string ObjectLabel = "Obj.";
+	public const string RasterLabel = "Ras.";
 	public const string EffectLabel = "Fx";
 	public const string TransformLabel = "Tr";
 	public const string MaskLabel = "M";

@@ -14,6 +14,7 @@ public sealed partial class ToolBarDropDownButton
 	private readonly Gtk.Box selected_box = Gtk.Box.New (Gtk.Orientation.Horizontal, 0);
 	private readonly Gtk.Image dropdown_icon = Gtk.Image.New ();
 	private readonly Gtk.Label dropdown_label = Gtk.Label.New (null);
+	private readonly Gtk.DrawingArea dropdown_badge = Gtk.DrawingArea.New ();
 
 	// We store the index of the previous selection to avoid having to iterate through all items on the list.
 	private int previous_index = 0;
@@ -30,8 +31,15 @@ public sealed partial class ToolBarDropDownButton
 		// for the selectedFactory. Also, we can reference them directly when updated, avoiding
 		// .nextSibling hacks.
 		dropdown_label.MarginStart = 4;
+		dropdown_badge.MarginStart = 4;
+		dropdown_badge.ContentWidth = (int) EditableObjectBadge.Width + 1;
+		dropdown_badge.ContentHeight = (int) EditableObjectBadge.Height + 1;
+		dropdown_badge.Valign = Gtk.Align.Center;
+		dropdown_badge.Visible = false;
+		dropdown_badge.SetDrawFunc ((_, context, _, _) => DrawBadge (context));
 		selected_box.Append (dropdown_icon);
 		selected_box.Append (dropdown_label);
+		selected_box.Append (dropdown_badge);
 
 		Items = new (items);
 
@@ -65,12 +73,24 @@ public sealed partial class ToolBarDropDownButton
 		ToolBarItem toolbar_item = items[(int) Selected];
 
 		dropdown_icon.SetFromIconName (toolbar_item.ImageId);
-		dropdown_label.SetText (show_label ? toolbar_item.Text : toolbar_item.ShortText ?? string.Empty);
+		if (show_label) { dropdown_label.SetText (toolbar_item.Text); }
+		dropdown_badge.Visible = toolbar_item.BadgeLabel is not null;
+		dropdown_badge.QueueDraw ();
 
 		// SetSelectedIndex checks if the index changed, so we don't need to check here again. This check
 		// is important because OnBindSelectedItem gets called both when the selected item changes and on
 		// widget initialization/setup.
 		SetSelectedIndex ((int) Selected);
+	}
+
+	private void DrawBadge (Cairo.Context g)
+	{
+		if (items.Count == 0 || items[previous_index].BadgeLabel is not string label)
+			return;
+
+		// The theme's text color, so the badge reads like the icon beside it in light and dark themes.
+		dropdown_badge.GetStyleContext ().GetColor (out Gdk.RGBA color);
+		EditableObjectBadge.Draw (g, new PointD (0.5, 0.5), color.ToCairoColor (), label);
 	}
 
 	private void OnBindListItem (Gtk.SignalListItemFactory sender, Gtk.SignalListItemFactory.BindSignalArgs args)
@@ -178,8 +198,11 @@ public sealed class ToolBarItem
 	public string Text { get; }
 	public string? Tooltip { get; }
 
-	/// <summary>A few letters shown beside the icon on a button that otherwise shows only the icon.</summary>
-	public string? ShortText { get; set; }
+	/// <summary>
+	/// An <see cref="EditableObjectBadge"/> label drawn beside the icon on the button, so a mode
+	/// shows the same marker as the objects it creates.
+	/// </summary>
+	public string? BadgeLabel { get; set; }
 
 	public T GetTagOrDefault<T> (T defaultValue)
 		=> Tag is T value ? value : defaultValue;

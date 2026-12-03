@@ -495,11 +495,10 @@ public abstract class BaseEditEngine
 		if (rasterize_mode_button == null) {
 			rasterize_mode_button = ToolBarDropDownButton.New ();
 
-			// Translators: abbreviations shown beside the Raster / Object mode icon on the toolbar.
 			rasterize_mode_button.AddItem (Translations.GetString ("Raster — fuses to layer"), Resources.Icons.LayerMergeDown, true,
-				Translations.GetString ("Painted into the layer's pixels on commit. Immediately cut/move/erase like any artwork, but not editable later.")).ShortText = Translations.GetString ("Ras.");
+				Translations.GetString ("Painted into the layer's pixels on commit. Immediately cut/move/erase like any artwork, but not editable later.")).BadgeLabel = EditableObjectBadge.RasterLabel;
 			rasterize_mode_button.AddItem (Translations.GetString ("Object — editable later"), Resources.Icons.LayerProperties, false,
-				Translations.GetString ("Stays a live, re-editable shape. Cutting, erasing, or filtering across it will rasterize it first.")).ShortText = Translations.GetString ("Obj.");
+				Translations.GetString ("Stays a live, re-editable shape. Cutting, erasing, or filtering across it will rasterize it first.")).BadgeLabel = EditableObjectBadge.ObjectLabel;
 
 			rasterize_shapes = settings.GetSetting (SettingNames.SHAPE_RASTERIZE_MODE, true);
 			rasterize_mode_button.SelectedIndex = rasterize_shapes ? 0 : 1;

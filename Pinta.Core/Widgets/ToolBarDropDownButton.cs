@@ -65,7 +65,7 @@ public sealed partial class ToolBarDropDownButton
 		ToolBarItem toolbar_item = items[(int) Selected];
 
 		dropdown_icon.SetFromIconName (toolbar_item.ImageId);
-		if (show_label) { dropdown_label.SetText (toolbar_item.Text); }
+		dropdown_label.SetText (show_label ? toolbar_item.Text : toolbar_item.ShortText ?? string.Empty);
 
 		// SetSelectedIndex checks if the index changed, so we don't need to check here again. This check
 		// is important because OnBindSelectedItem gets called both when the selected item changes and on
@@ -177,6 +177,9 @@ public sealed class ToolBarItem
 	public object? Tag { get; }
 	public string Text { get; }
 	public string? Tooltip { get; }
+
+	/// <summary>A few letters shown beside the icon on a button that otherwise shows only the icon.</summary>
+	public string? ShortText { get; set; }
 
 	public T GetTagOrDefault<T> (T defaultValue)
 		=> Tag is T value ? value : defaultValue;

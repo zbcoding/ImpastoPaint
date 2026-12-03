@@ -32,6 +32,8 @@ Changes for the next release go here.
 
 - The app could crash with a stack overflow when the Layers panel opened a layer's rows of
   shapes, text or effects, for example right after the first object was added to a layer.
+- Using the color wheel's brightness slider no longer reports an unhandled exception, and
+  releasing it adds the color to the recent colors again.
 
 ## Impasto - [0.7.7](https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.7.7) - 2026-11-26
 

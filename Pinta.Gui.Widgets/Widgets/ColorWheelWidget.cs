@@ -69,8 +69,10 @@ public sealed partial class ColorWheelWidget
 		// and still gets the raw release; it only watches, so the range keeps the event.
 		Gtk.EventControllerLegacy slider_release = Gtk.EventControllerLegacy.New ();
 		slider_release.SetPropagationPhase (Gtk.PropagationPhase.Capture);
-		slider_release.OnEvent += (_, e) => {
-			if (e.Event.GetEventType () is Gdk.EventType.ButtonRelease or Gdk.EventType.TouchEnd)
+		// The signal's own event argument can't be marshalled by the bindings (GdkEvent is a
+		// fundamental type), so read the same event through the controller.
+		slider_release.OnEvent += (controller, _) => {
+			if (controller.GetCurrentEvent ()?.GetEventType () is Gdk.EventType.ButtonRelease or Gdk.EventType.TouchEnd)
 				CommitRecentColor ();
 			return false;
 		};

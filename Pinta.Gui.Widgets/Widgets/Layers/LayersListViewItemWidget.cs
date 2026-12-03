@@ -23,6 +23,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Cairo;
@@ -54,6 +55,11 @@ public sealed partial class LayersListViewItem
 	// whole layer, is not draggable, and has no opacity/blend/property editor.
 	public bool IsMaskRow { get; private set; }
 	public bool IsObjectRow => ShapeObject is not null || TextObject is not null || ModifierNode is not null;
+
+	// A folder row heads a run of layer rows (see LayerFolder). It has no layer of its own:
+	// UserLayer is null, and the layer-only operations skip it.
+	public LayerFolder? Folder { get; private set; }
+	public bool IsFolderRow => Folder is not null;
 
 	// Index of this object within its layer's ShapeObjects/TextObjects list. Used to select the shape
 	// by position rather than by reference, because ShapeEngineCollection.Store rebuilds ShapeObjects
@@ -112,6 +118,15 @@ public sealed partial class LayersListViewItem
 		return item;
 	}
 
+	public static LayersListViewItem NewFolderRow (Document doc, LayerFolder folder)
+	{
+		LayersListViewItem item = NewWithProperties ([]);
+		item.document = doc;
+		item.Folder = folder;
+		item.ObjectIndex = -1;
+		return item;
+	}
+
 	/// <summary>
 	/// A copy of the object <paramref name="row"/> stands for that keeps addressing the same object
 	/// however the layer's objects are reordered or deleted afterwards — for windows that stay open
@@ -136,6 +151,8 @@ public sealed partial class LayersListViewItem
 
 	public string Label {
 		get {
+			if (Folder is not null)
+				return Folder.Name;
 			if (IsMaskRow)
 				return Translations.GetString ("Layer Mask");
 			if (ModifierNode is not null)
@@ -157,7 +174,10 @@ public sealed partial class LayersListViewItem
 		_ => Translations.GetString ("Shape"),
 	};
 
-	public bool Visible => IsObjectRow ? !ObjectHidden : IsMaskRow ? !MaskHidden : !UserLayer?.Hidden ?? false;
+	public bool Visible => IsFolderRow ? !Folder!.Hidden : IsObjectRow ? !ObjectHidden : IsMaskRow ? !MaskHidden : !UserLayer?.Hidden ?? false;
+
+	/// <summary>Whether this row's layer is hidden by the folder it sits in.</summary>
+	public bool InHiddenFolder => UserLayer?.Folder?.Hidden ?? false;
 
 	/// <summary>
 	/// Whether this object row is the bottom one under its layer, which ends the hierarchy line with
@@ -228,6 +248,13 @@ public sealed partial class LayersListViewItem
 
 	public void HandleVisibilityToggled (bool visible)
 	{
+		if (Folder is not null) {
+			SetFolderProperties (
+				LayerFolderProperties.Of (Folder) with { Hidden = !visible },
+				visible ? Translations.GetString ("Show Folder") : Translations.GetString ("Hide Folder"));
+			return;
+		}
+
 		if (document is null || UserLayer is null)
 			throw new InvalidOperationException ($"{nameof (LayersListViewItem)} is not initialized");
 
@@ -258,6 +285,43 @@ public sealed partial class LayersListViewItem
 
 		doc.History.PushNewItem (historyItem);
 
+		historyItem.Redo ();
+	}
+
+	public void RenameFolder (string name)
+	{
+		if (Folder is null || string.IsNullOrWhiteSpace (name))
+			return;
+
+		SetFolderProperties (LayerFolderProperties.Of (Folder) with { Name = name.Trim () }, Translations.GetString ("Rename Folder"));
+	}
+
+	/// <summary>Dissolves this row's folder; its layers stay where they are.</summary>
+	public void RemoveFolder ()
+	{
+		if (document is null || Folder is not { } folder)
+			return;
+
+		PintaCore.Actions.Layers.Rearrange (
+			document,
+			Resources.StandardIcons.Folder,
+			Translations.GetString ("Remove Folder"),
+			slots => LayerFolders.RemoveFolder (slots, folder));
+	}
+
+	private void SetFolderProperties (LayerFolderProperties after, string text)
+	{
+		if (document is null || Folder is null || LayerFolderProperties.Of (Folder) == after)
+			return;
+
+		LayerFolderPropertiesHistoryItem historyItem = new (
+			Resources.StandardIcons.Folder,
+			text,
+			Folder,
+			LayerFolderProperties.Of (Folder),
+			after);
+
+		document.History.PushNewItem (historyItem);
 		historyItem.Redo ();
 	}
 
@@ -654,6 +718,11 @@ public sealed partial class LayersListViewItemWidget
 	private Gtk.CheckButton visible_button;
 	private Gtk.DrawingArea object_badge;
 	private Gtk.DrawingArea tree_line;
+	private Gtk.Image folder_icon;
+
+	// A layer row inside a folder sits one tree indent further right than a loose one; its
+	// thumbnail gives up that much width so the row still fits the pad.
+	private const int FolderIndentWidth = 16;
 
 	// Which badge the current row shows: "Obj." for a shape/text, "Fx" for a layer effect.
 	private string badge_label = EditableObjectBadge.ObjectLabel;
@@ -673,6 +742,7 @@ public sealed partial class LayersListViewItemWidget
 	[MemberNotNull (nameof (object_badge))]
 	[MemberNotNull (nameof (content_box))]
 	[MemberNotNull (nameof (tree_line))]
+	[MemberNotNull (nameof (folder_icon))]
 	partial void Initialize ()
 	{
 		Gtk.DrawingArea itemThumbnail = Gtk.DrawingArea.New ();
@@ -707,6 +777,9 @@ public sealed partial class LayersListViewItemWidget
 		treeLine.SetDrawFunc ((area, context, width, height) => DrawTreeLine (context, width, height));
 		treeLine.WidthRequest = 10;
 		treeLine.Visible = false;
+
+		Gtk.Image folderIcon = Gtk.Image.NewFromIconName (Resources.StandardIcons.Folder);
+		folderIcon.Visible = false;
 
 		Gtk.GestureClick menuGesture = Gtk.GestureClick.New ();
 		menuGesture.SetButton (Gdk.Constants.BUTTON_SECONDARY);
@@ -751,6 +824,7 @@ public sealed partial class LayersListViewItemWidget
 
 		Append (treeLine);
 		Append (visibleButton);
+		Append (folderIcon);
 		Append (objectBadge);
 		// The label and thumbnail share a box so the row can reflow: side by side at the usual
 		// sizes, thumbnail over label once a large thumbnail would leave the name no room.
@@ -768,6 +842,7 @@ public sealed partial class LayersListViewItemWidget
 		object_badge = objectBadge;
 		content_box = contentBox;
 		tree_line = treeLine;
+		folder_icon = folderIcon;
 	}
 
 	// A row is "bound" when it is showing a layer of an open document. Layer-only operations
@@ -777,6 +852,9 @@ public sealed partial class LayersListViewItemWidget
 
 	private static bool IsLayerRow ([NotNullWhen (true)] LayersListViewItem? row)
 		=> IsBoundRow (row) && !row.IsObjectRow && !row.IsMaskRow;
+
+	private static bool IsBoundFolderRow ([NotNullWhen (true)] LayersListViewItem? row)
+		=> row is { IsFolderRow: true } && PintaCore.Workspace.HasOpenDocuments;
 
 	/// <summary>
 	/// Makes this row's layer the document's current layer. A no-op when it already is, or when the
@@ -797,6 +875,11 @@ public sealed partial class LayersListViewItemWidget
 		Gtk.GestureClick _,
 		Gtk.GestureClick.PressedSignalArgs args)
 	{
+		if (IsBoundFolderRow (item)) {
+			ShowFolderPopover (item);
+			return;
+		}
+
 		if (!IsBoundRow (item))
 			return;
 
@@ -827,6 +910,11 @@ public sealed partial class LayersListViewItemWidget
 		operationsSection.AppendItem (actions.MoveLayerUp.CreateMenuItem ());
 		operationsSection.AppendItem (actions.MoveLayerDown.CreateMenuItem ());
 
+		Gio.Menu folderSection = Gio.Menu.New ();
+		folderSection.AppendItem (actions.AddToNewFolder.CreateMenuItem ());
+		if (item.UserLayer!.Folder is not null)
+			folderSection.AppendItem (actions.RemoveFromFolder.CreateMenuItem ());
+
 		Gio.Menu flipSection = Gio.Menu.New ();
 		flipSection.AppendItem (actions.FlipHorizontal.CreateMenuItem ());
 		flipSection.AppendItem (actions.FlipVertical.CreateMenuItem ());
@@ -840,6 +928,7 @@ public sealed partial class LayersListViewItemWidget
 		Gio.Menu menu = Gio.Menu.New ();
 		menu.AppendSection (null, visibilitySection);
 		menu.AppendSection (null, operationsSection);
+		menu.AppendSection (null, folderSection);
 		menu.AppendSection (null, flipSection);
 
 		// Only offer "Rasterize All Objects" for layers that actually hold editable objects.
@@ -1034,6 +1123,60 @@ public sealed partial class LayersListViewItemWidget
 		popover.Popup ();
 	}
 
+	// Right-clicking a folder row: rename or dissolve the folder. Its visibility is the row's own
+	// checkbox, and layers go in and out of it by drag and drop.
+	private void ShowFolderPopover (LayersListViewItem row)
+	{
+		Gtk.Box box = Gtk.Box.New (Gtk.Orientation.Vertical, 6);
+		box.SetAllMargins (6);
+
+		Gtk.Popover popover = Gtk.Popover.New ();
+		popover.SetChild (box);
+
+		box.Append (MenuOption (
+			Translations.GetString ("Rename Folder..."),
+			null,
+			() => { popover.Popdown (); ShowRenameFolderDialog (row); }));
+
+		box.Append (MenuOption (
+			Translations.GetString ("Remove Folder"),
+			Translations.GetString ("Dissolve the folder; its layers stay where they are."),
+			() => { popover.Popdown (); row.RemoveFolder (); }));
+
+		popover.SetParent (this);
+		popover.Popup ();
+	}
+
+	/// <summary>Asks for a new name for the folder <paramref name="row"/> heads.</summary>
+	internal static void ShowRenameFolderDialog (LayersListViewItem row)
+	{
+		if (row.Folder is null)
+			return;
+
+		Gtk.Entry entry = Gtk.Entry.New ();
+		entry.SetText (row.Folder.Name);
+		entry.ActivatesDefault = true;
+
+		Gtk.Dialog dialog = Gtk.Dialog.New ();
+		dialog.Title = Translations.GetString ("Rename Folder");
+		dialog.TransientFor = PintaCore.Chrome.MainWindow;
+		dialog.Modal = true;
+		dialog.IconName = Resources.Icons.LayerProperties;
+		dialog.AddCancelOkButtons ();
+		dialog.SetDefaultResponse (Gtk.ResponseType.Ok);
+
+		Gtk.Box contentArea = dialog.GetContentAreaBox ();
+		contentArea.SetAllMargins (10);
+		contentArea.Append (entry);
+
+		dialog.OnResponse += (_, args) => {
+			if (args.ResponseId == (int) Gtk.ResponseType.Ok)
+				row.RenameFolder (entry.GetText ());
+			dialog.Destroy ();
+		};
+		dialog.Present ();
+	}
+
 	// Reopens a modifier node's effect dialog and re-renders the layer with whatever the user leaves
 	// behind. Deliberately not routed through LivePreviewManager: that path exists to add a new node,
 	// so reusing it here would stack a second copy of the effect on top of this one.
@@ -1094,7 +1237,7 @@ public sealed partial class LayersListViewItemWidget
 		Gtk.DragSource _,
 		Gtk.DragSource.PrepareSignalArgs args)
 	{
-		if (!IsBoundRow (item))
+		if (!IsBoundRow (item) && !IsBoundFolderRow (item))
 			return null;
 
 		// GTK selects a list row on button *release*, but a press that drifts past the drag threshold
@@ -1126,6 +1269,16 @@ public sealed partial class LayersListViewItemWidget
 	/// </summary>
 	internal bool CanAcceptDrop (LayersListViewItem source)
 	{
+		// A folder being dragged: beside another folder, or beside a layer outside it.
+		if (source.IsFolderRow)
+			return IsBoundFolderRow (item)
+				? item.Folder != source.Folder
+				: IsLayerRow (item) && item.UserLayer!.Folder != source.Folder;
+
+		// A layer dropped on a folder's row goes into the folder, or just above it.
+		if (IsBoundFolderRow (item))
+			return IsLayerRow (source);
+
 		if (!IsBoundRow (item))
 			return false;
 
@@ -1146,14 +1299,17 @@ public sealed partial class LayersListViewItemWidget
 		Gtk.DropTarget _,
 		Gtk.DropTarget.DropSignalArgs args)
 	{
-		if (!IsBoundRow (item))
-			return false;
-
-		if (args.Value.GetObject () is not LayersListViewItem source || !IsBoundRow (source))
+		if (args.Value.GetObject () is not LayersListViewItem source)
 			return false;
 
 		// Rows are dropped above when the pointer is in the upper half of the target, below otherwise.
 		bool dropAbove = args.Y < GetHeight () / 2.0;
+
+		if (source.IsFolderRow || IsBoundFolderRow (item))
+			return DropFolderRow (source, dropAbove);
+
+		if (!IsBoundRow (item) || !IsBoundRow (source))
+			return false;
 
 		if (item.IsObjectRow || source.IsObjectRow)
 			return DropObjectRow (source, dropAbove);
@@ -1218,31 +1374,53 @@ public sealed partial class LayersListViewItemWidget
 
 	private bool DropLayerRow (LayersListViewItem source, bool dropAbove)
 	{
-		if (!IsLayerRow (item) || !IsLayerRow (source))
+		if (!IsLayerRow (item) || !IsLayerRow (source) || ReferenceEquals (item.UserLayer, source.UserLayer))
 			return false;
 
-		Document doc = PintaCore.Workspace.ActiveDocument;
-		int from = doc.Layers.IndexOf (source.UserLayer!);
-		int target = doc.Layers.IndexOf (item.UserLayer!);
-		if (from < 0 || target < 0 || from == target)
-			return false;
+		UserLayer layer = source.UserLayer!;
+		UserLayer target = item.UserLayer!;
 
-		// Rows are drawn top-first (higher doc index = higher up).
-		if (RowReorder.ResolveDropIndex (from, target, dropAbove) is not int insert)
-			return false;
-
-		// Deferred for the same reason as the object reorder above.
-		AfterDrop (() => {
-			MoveLayerHistoryItem hist = new (
-				Resources.StandardIcons.LayerMoveUp,
-				Translations.GetString ("Move Layer"),
-				from,
-				insert);
-			doc.History.PushNewItem (hist);
-			hist.Redo ();
-		});
+		// Deferred for the same reason as the object reorder above. The layer joins the folder the
+		// target is in (or leaves its own, beside a loose layer), so dropping it among an expanded
+		// folder's layers puts it in that folder.
+		AfterDrop (() => RearrangeLayers (
+			Resources.StandardIcons.LayerMoveUp,
+			Translations.GetString ("Move Layer"),
+			slots => LayerFolders.MoveLayerBesideLayer (slots, layer, target, dropAbove)));
 		return true;
 	}
+
+	// A folder was dragged, or a layer was dropped on a folder's row. A folder moves as one block
+	// beside the row it lands on (beside that row's whole folder, as folders do not nest). A layer
+	// dropped on a folder's row becomes the folder's top layer, or, on the row's upper half, sits
+	// just above the folder, outside it.
+	private bool DropFolderRow (LayersListViewItem source, bool dropAbove)
+	{
+		if (!CanAcceptDrop (source))
+			return false;
+
+		UserLayer? targetLayer = item!.UserLayer;
+		LayerFolder? targetFolder = item.Folder;
+
+		if (source.Folder is not { } moving) {
+			UserLayer layer = source.UserLayer!;
+			AfterDrop (() => RearrangeLayers (
+				Resources.StandardIcons.Folder,
+				Translations.GetString ("Move Layer"),
+				slots => LayerFolders.MoveLayerToFolder (slots, layer, targetFolder!, intoFolder: !dropAbove)));
+			return true;
+		}
+
+		string moveFolder = Translations.GetString ("Move Folder");
+		if (targetFolder is not null)
+			AfterDrop (() => RearrangeLayers (Resources.StandardIcons.Folder, moveFolder, slots => LayerFolders.MoveFolderBesideFolder (slots, moving, targetFolder, dropAbove)));
+		else
+			AfterDrop (() => RearrangeLayers (Resources.StandardIcons.Folder, moveFolder, slots => LayerFolders.MoveFolderBesideLayer (slots, moving, targetLayer!, dropAbove)));
+		return true;
+	}
+
+	private static void RearrangeLayers (string icon, string text, Func<ImmutableArray<LayerSlot>, IReadOnlyList<LayerSlot>> rearrange)
+		=> PintaCore.Actions.Layers.Rearrange (PintaCore.Workspace.ActiveDocument, icon, text, rearrange);
 
 	/// <summary>
 	/// Bind the widget to a different LayersListViewItem.
@@ -1265,7 +1443,7 @@ public sealed partial class LayersListViewItemWidget
 	/// thumbnail slider is above its "off" step.
 	/// </summary>
 	private bool ShowsThumbnail
-		=> LayerThumbnailScale.Enabled && item is not null && !item.IsObjectRow && !item.IsMaskRow;
+		=> LayerThumbnailScale.Enabled && item is not null && !item.IsObjectRow && !item.IsMaskRow && !item.IsFolderRow;
 
 	/// <summary>
 	/// Resizes the thumbnail to <paramref name="thumbnailWidth"/> and shapes the row around it.
@@ -1274,6 +1452,9 @@ public sealed partial class LayersListViewItemWidget
 	/// </summary>
 	public void ApplyThumbnailLayout (int thumbnailWidth, bool labelBelow)
 	{
+		if (item?.UserLayer?.Folder is not null)
+			thumbnailWidth = Math.Max (1, thumbnailWidth - FolderIndentWidth);
+
 		item_thumbnail.WidthRequest = thumbnailWidth;
 		item_thumbnail.HeightRequest = LayerThumbnailScale.HeightForWidth (thumbnailWidth);
 
@@ -1308,6 +1489,22 @@ public sealed partial class LayersListViewItemWidget
 			throw new InvalidOperationException ($"{nameof (item)} is null");
 
 		item_label.SetText (item.Label);
+
+		// A hidden folder hides its layers whatever their own checkboxes say; fade them to show it.
+		content_box.SetOpacity (item.InHiddenFolder ? 0.5 : 1.0);
+
+		folder_icon.SetVisible (item.IsFolderRow);
+		if (item.IsFolderRow) {
+			item_thumbnail.SetVisible (false);
+			visible_button.SetActive (item.Visible);
+			RemoveCssClass (ObjectRowCssClass);
+			tree_line.SetVisible (false);
+			object_badge.Visible = false;
+			SetTooltipText (Translations.GetString ("Layer folder: keeps related layers together.")
+				+ "\n" + Translations.GetString ("Drag layers onto it, or among its layers, to add them")
+				+ "\n" + Translations.GetString ("Right-click to rename or remove the folder"));
+			return;
+		}
 
 		// Object and mask rows get no thumbnail (the TreeExpander supplies their indentation), but
 		// they do keep the visibility checkbox — it toggles the object's/mask's own Hidden flag.

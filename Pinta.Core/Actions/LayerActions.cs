@@ -26,6 +26,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 
 namespace Pinta.Core;
@@ -45,6 +46,8 @@ public sealed class LayerActions
 	public Command Properties { get; }
 	public Command RasterizeAllObjects { get; }
 	public Command AddLayerMask { get; }
+	public Command AddToNewFolder { get; }
+	public Command RemoveFromFolder { get; }
 	public Command SoloLayer1 { get; }
 	public Command SoloLayer2 { get; }
 	public Command SoloLayer3 { get; }
@@ -151,6 +154,18 @@ public sealed class LayerActions
 			null,
 			Resources.Icons.LayerNew);
 
+		AddToNewFolder = new Command (
+			"addtonewfolder",
+			Translations.GetString ("Add to New Folder"),
+			null,
+			Resources.StandardIcons.Folder);
+
+		RemoveFromFolder = new Command (
+			"removefromfolder",
+			Translations.GetString ("Remove from Folder"),
+			null,
+			Resources.StandardIcons.Folder);
+
 		solo_layer = new Command (
 			"sololayer",
 			Translations.GetString ("Solo Layer"),
@@ -213,6 +228,8 @@ public sealed class LayerActions
 
 			RasterizeAllObjects,
 			AddLayerMask,
+			AddToNewFolder,
+			RemoveFromFolder,
 			solo_layer,
 			SoloLayer1,
 			SoloLayer2,
@@ -237,6 +254,8 @@ public sealed class LayerActions
 		ImportFromFile.Activated += HandlePintaCoreActionsLayersImportFromFileActivated;
 		RasterizeAllObjects.Activated += HandleRasterizeAllObjectsActivated;
 		AddLayerMask.Activated += HandleAddLayerMaskActivated;
+		AddToNewFolder.Activated += HandleAddToNewFolderActivated;
+		RemoveFromFolder.Activated += HandleRemoveFromFolderActivated;
 		solo_layer.Activated += HandleSoloLayerActivated;
 		for (int i = 0; i < solo_layer_commands.Length; ++i) {
 			int layerIndex = i;
@@ -293,6 +312,49 @@ public sealed class LayerActions
 		doc.History.PushNewItem (hist);
 	}
 
+	// Puts the current layer in a new folder of its own; more layers are dragged in afterwards.
+	private void HandleAddToNewFolderActivated (object sender, EventArgs e)
+	{
+		Document doc = workspace.ActiveDocument;
+		LayerFolder folder = new (LayerFolders.NextFolderName (doc.Layers.UserLayers));
+		Rearrange (
+			doc,
+			Resources.StandardIcons.Folder,
+			Translations.GetString ("Add to New Folder"),
+			slots => LayerFolders.AddToNewFolder (slots, doc.Layers.CurrentUserLayer, folder));
+	}
+
+	private void HandleRemoveFromFolderActivated (object sender, EventArgs e)
+	{
+		Document doc = workspace.ActiveDocument;
+		Rearrange (
+			doc,
+			Resources.StandardIcons.Folder,
+			Translations.GetString ("Remove from Folder"),
+			slots => LayerFolders.RemoveFromFolder (slots, doc.Layers.CurrentUserLayer));
+	}
+
+	/// <summary>
+	/// Applies a new layer order and folder assignment as one undoable step: every folder change
+	/// and layers-panel drag goes through here. <paramref name="rearrange"/> maps the arrangement
+	/// after the active tool has committed (which can add a layer) to the new one; nothing is
+	/// recorded when it comes back unchanged.
+	/// </summary>
+	public void Rearrange (Document doc, string icon, string text, Func<ImmutableArray<LayerSlot>, IReadOnlyList<LayerSlot>> rearrange)
+	{
+		tools.Commit ();
+
+		ImmutableArray<LayerSlot> before = LayerFolders.Arrangement (doc.Layers.UserLayers);
+		IReadOnlyList<LayerSlot> after = rearrange (before);
+		if (before.SequenceEqual (after))
+			return;
+
+		LayerArrangementHistoryItem hist = new (icon, text, before, after);
+
+		doc.History.PushNewItem (hist);
+		hist.Redo ();
+	}
+
 	private void EnableOrDisableLayerActions (object? sender, EventArgs e)
 	{
 		Document? activeDoc = workspace.ActiveDocumentOrDefault;
@@ -311,13 +373,20 @@ public sealed class LayerActions
 		bool canMergeDown = activeDoc?.Layers.CurrentUserLayerIndex > 0;
 		MergeLayerDown.Sensitive = canMergeDown;
 
+		// A layer in a folder can always step out of it, even from the very top or bottom.
+		bool inFolder = activeDoc is { Layers.CurrentUserLayerIndex: >= 0 } && activeDoc.Layers.CurrentUserLayer.Folder is not null;
+		AddToNewFolder.Sensitive = activeDoc is not null;
+		RemoveFromFolder.Sensitive = inFolder;
+
 		// With an object sub-row selected, Move Up/Down reorders that object instead of the layer,
 		// so their sensitivity follows the object's room to move.
 		MoveLayerDown.Sensitive = canMergeDown
+			|| inFolder
 			|| LayerObjectSelection.MoveSelectedObject?.Invoke (-1, true) == true;
 
 		MoveLayerUp.Sensitive = (activeDoc != null
 				&& activeDoc.Layers.CurrentUserLayerIndex < activeDoc.Layers.UserLayers.Count - 1)
+			|| inFolder
 			|| LayerObjectSelection.MoveSelectedObject?.Invoke (1, true) == true;
 	}
 
@@ -524,6 +593,8 @@ public sealed class LayerActions
 		// The button can be sensitive purely because an object row was selected, and that selection
 		// can be gone by the time the command runs (commit rebuilds the dock rows). Don't fall
 		// through into an impossible layer move.
+		if (MoveAcrossFolderEdge (doc, 1, Resources.StandardIcons.LayerMoveUp, Translations.GetString ("Move Layer Up")))
+			return;
 		if (doc.Layers.CurrentUserLayerIndex >= doc.Layers.UserLayers.Count - 1)
 			return;
 
@@ -537,6 +608,17 @@ public sealed class LayerActions
 		doc.History.PushNewItem (hist);
 	}
 
+	// At a folder's edge the current layer steps out of its folder, or into the folder it meets,
+	// instead of swapping past it. Returns whether that happened.
+	private bool MoveAcrossFolderEdge (Document doc, int direction, string icon, string text)
+	{
+		if (LayerFolders.CrossFolderEdge (LayerFolders.Arrangement (doc.Layers.UserLayers), doc.Layers.CurrentUserLayerIndex, direction) is not { } after)
+			return false;
+
+		Rearrange (doc, icon, text, _ => after);
+		return true;
+	}
+
 	private void HandlePintaCoreActionsLayersMoveLayerDownActivated (object sender, EventArgs e)
 	{
 		Document doc = workspace.ActiveDocument;
@@ -546,6 +628,8 @@ public sealed class LayerActions
 		if (LayerObjectSelection.MoveSelectedObject?.Invoke (-1, false) == true)
 			return;
 
+		if (MoveAcrossFolderEdge (doc, -1, Resources.StandardIcons.LayerMoveDown, Translations.GetString ("Move Layer Down")))
+			return;
 		if (doc.Layers.CurrentUserLayerIndex <= 0)
 			return;
 

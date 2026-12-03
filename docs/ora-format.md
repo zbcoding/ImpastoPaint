@@ -24,7 +24,9 @@ Reader and writer both live in `Pinta.Core/ImageFormats/OraFormat.cs`.
 `stack.xml` is plain ORA: `<image w h version="0.0.5"><stack><layer opacity name
 composite-op src visibility>`. Blend modes are translated to and from the standard
 `composite-op` names, so a layer stack survives a round trip through any other ORA
-application.
+application. A layer folder is a nested `<stack name visibility>` around its layers.
+Impasto folders do not nest, so on load a layer inside nested stacks from another
+application joins the folder of its outermost one.
 
 ## What the object entries add
 

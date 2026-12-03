@@ -151,6 +151,7 @@ Pinta.Core/Classes/IToolHandle.cs
 Pinta.Core/Classes/InFlightGate.cs
 Pinta.Core/Classes/KeyGesture.cs
 Pinta.Core/Classes/Layer.cs
+Pinta.Core/Classes/LayerFolder.cs
 Pinta.Core/Classes/LayerProperties.cs
 Pinta.Core/Classes/Matrix3x2D.cs
 Pinta.Core/Classes/NumberRange.cs
@@ -259,10 +260,11 @@ Pinta.Core/HistoryItems/CompoundHistoryItem.cs
 Pinta.Core/HistoryItems/DeleteLayerHistoryItem.cs
 Pinta.Core/HistoryItems/FinishPixelsHistoryItem.cs
 Pinta.Core/HistoryItems/InvertHistoryItem.cs
+Pinta.Core/HistoryItems/LayerArrangementHistoryItem.cs
+Pinta.Core/HistoryItems/LayerFolderPropertiesHistoryItem.cs
 Pinta.Core/HistoryItems/LayerMaskHistoryItem.cs
 Pinta.Core/HistoryItems/LayerObjectsHistoryItem.cs
 Pinta.Core/HistoryItems/MaskSlot.cs
-Pinta.Core/HistoryItems/MoveLayerHistoryItem.cs
 Pinta.Core/HistoryItems/MovePixelsHistoryItem.cs
 Pinta.Core/HistoryItems/PasteHistoryItem.cs
 Pinta.Core/HistoryItems/RasterizeObjectsHistoryItem.cs

@@ -39,6 +39,8 @@ public static class StandardIcons
 	public const string DocumentSave = "document-save-symbolic";
 	public const string DocumentSaveAs = "document-save-as-symbolic";
 
+	public const string Folder = "folder-symbolic";
+
 	public const string FormatJustifyLeft = "format-justify-left-symbolic";
 	public const string FormatJustifyCenter = "format-justify-center-symbolic";
 	public const string FormatJustifyRight = "format-justify-right-symbolic";

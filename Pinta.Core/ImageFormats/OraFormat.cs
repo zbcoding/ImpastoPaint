@@ -84,6 +84,10 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 		if (layerElements.Count == 0)
 			throw new XmlException ("No layers found in OpenRaster file");
 
+		// A nested <stack> is a layer folder. Folders do not nest, so a layer deep inside nested
+		// stacks (written by another application) goes in the folder of its outermost one.
+		Dictionary<XmlElement, LayerFolder> folders = [];
+
 		for (int i = 0; i < layerElements.Count; i++) {
 
 			XmlElement layerElement = (XmlElement) layerElements[i]!;
@@ -115,6 +119,7 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 				}
 
 				UserLayer layer = newDocument.Layers.CreateLayer (name);
+				layer.Folder = ReadFolder (layerElement, stackElement, folders);
 				newDocument.Layers.Insert (layer, 0);
 
 				string visibility = GetAttribute (layerElement, "visibility", "visible");
@@ -191,9 +196,19 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 
 		writer.WriteStartElement ("stack");
 
-		// ORA stores layers top to bottom
+		// ORA stores layers top to bottom. A folder's layers are adjacent, so each folder is one
+		// nested <stack> around them.
+		LayerFolder? openFolder = null;
 		for (int i = layers.Count - 1; i >= 0; i--) {
 			var layer = layers[i];
+			if (layer.Folder != openFolder) {
+				if (openFolder is not null)
+					writer.WriteEndElement (); // folder stack
+				if (layer.Folder is { } folder)
+					WriteFolderStart (writer, folder);
+				openFolder = layer.Folder;
+			}
+
 			writer.WriteStartElement ("layer");
 			writer.WriteAttributeString ("opacity", string.Format (GetFormat (), "{0:0.00}", layer.Opacity));
 			writer.WriteAttributeString ("name", layer.Name);
@@ -206,12 +221,42 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 			writer.WriteEndElement ();
 		}
 
+		if (openFolder is not null)
+			writer.WriteEndElement (); // folder stack
+
 		writer.WriteEndElement (); // stack
 		writer.WriteEndElement (); // image
 
 		writer.Close ();
 
 		return ms.ToArray ();
+	}
+
+	private static void WriteFolderStart (XmlTextWriter writer, LayerFolder folder)
+	{
+		writer.WriteStartElement ("stack");
+		writer.WriteAttributeString ("name", folder.Name);
+		if (folder.Hidden)
+			writer.WriteAttributeString ("visibility", "hidden");
+	}
+
+	private static LayerFolder? ReadFolder (XmlElement layerElement, XmlElement rootStack, Dictionary<XmlElement, LayerFolder> folders)
+	{
+		XmlElement? outermost = null;
+		for (XmlNode? node = layerElement.ParentNode; node is XmlElement element && element != rootStack; node = element.ParentNode)
+			if (element.Name == "stack")
+				outermost = element;
+
+		if (outermost is null)
+			return null;
+
+		if (!folders.TryGetValue (outermost, out LayerFolder? folder)) {
+			folder = new LayerFolder (GetAttribute (outermost, "name", LayerFolders.NextFolderName ([]))) {
+				Hidden = GetAttribute (outermost, "visibility", "visible") == "hidden",
+			};
+			folders[outermost] = folder;
+		}
+		return folder;
 	}
 
 	public void Export (Document document, Gio.File file, Gtk.Window parent)

@@ -47,6 +47,9 @@ public sealed partial class LayersListView
 	// (returning the same instance from the create func lets the tree update live).
 	private readonly Dictionary<UserLayer, Gio.ListStore> child_models = [];
 
+	// Per-folder child model: the layer rows under a folder row. Rebuilt with the root rows.
+	private readonly Dictionary<LayerFolder, Gio.ListStore> folder_models = [];
+
 	// The object sub-row the user last selected, as (layer, index in layer.Objects). Remembered
 	// separately from the GTK selection because the row rebuilds that follow a tool commit drop the
 	// selection: clicking a text row starts a text edit, and committing that edit before Move
@@ -85,6 +88,10 @@ public sealed partial class LayersListView
 		Gtk.TreeListModel treeModel = Gtk.TreeListModel.New (listModel, passthrough: false, autoexpand: false, CreateChildModel);
 
 		Gtk.SingleSelection selectionModel = Gtk.SingleSelection.New (treeModel);
+		// Collapsing a folder (or a layer) hides its selected row. With autoselect on, GTK would
+		// select whatever row slid into its place, making some other layer current; off, the
+		// selection just empties and the current layer stays put.
+		selectionModel.Autoselect = false;
 		selectionModel.OnSelectionChanged += HandleSelectionChanged;
 
 		Gtk.SignalListItemFactory factory = Gtk.SignalListItemFactory.New ();
@@ -223,11 +230,17 @@ public sealed partial class LayersListView
 		}
 	}
 
-	// Returns the (cached, live) child model of object rows for a layer row, or null for object rows
-	// (no grandchildren) and layers with no objects (no expander shown).
+	// Returns the (cached, live) child model for a row: a folder's layer rows, or a layer's object
+	// rows. Null for object rows (no grandchildren) and layers with no objects (no expander shown).
 	private Gio.ListModel? CreateChildModel (GObject.Object obj)
 	{
-		if (active_document is null || obj is not LayersListViewItem item || item.UserLayer is null || item.IsObjectRow)
+		if (active_document is null || obj is not LayersListViewItem item)
+			return null;
+
+		if (item.Folder is { } folder)
+			return folder_models.GetValueOrDefault (folder);
+
+		if (item.UserLayer is null || item.IsObjectRow)
 			return null;
 
 		UserLayer layer = item.UserLayer;
@@ -307,6 +320,8 @@ public sealed partial class LayersListView
 		var widget = (LayersListViewItemWidget) expander.GetChild ()!;
 		widget.SetItem (model_item);
 		widget.ApplyThumbnailLayout (thumbnail_width, label_below);
+		// A folder row only heads its layers; the current layer is always a layer.
+		list_item.SetSelectable (!model_item.IsFolderRow);
 	}
 
 	// A layer expands to a tree of sub-rows when it holds editable objects (shapes/text/modifiers)
@@ -339,7 +354,7 @@ public sealed partial class LayersListView
 		if ((modifiers & (Gdk.ModifierType.ControlMask | Gdk.ModifierType.ShiftMask)) != 0)
 			return;
 
-		if (row.BoundItem is not { } target)
+		if (row.BoundItem is not { } target || target.IsFolderRow)
 			return;
 
 		uint n = tree_model.GetNItems ();
@@ -427,7 +442,14 @@ public sealed partial class LayersListView
 		// Double-click opens Layer Properties — but only for a layer row. Object sub-rows are already
 		// selected on single-click (HandleSelectionChanged); they have no properties dialog yet, so a
 		// double-click on one must NOT open (and thereby rename via) the parent layer's properties.
-		if (ItemAt (args.Position)?.IsObjectRow == true)
+		// A folder row renames its folder.
+		LayersListViewItem? item = ItemAt (args.Position);
+		if (item?.IsFolderRow == true) {
+			LayersListViewItemWidget.ShowRenameFolderDialog (item);
+			return;
+		}
+
+		if (item?.IsObjectRow == true)
 			return;
 
 		PintaCore.Actions.Layers.Properties.Activate ();
@@ -451,6 +473,7 @@ public sealed partial class LayersListView
 			active_document.Layers.LayerRemoved -= HandleLayerRemoved;
 			active_document.Layers.SelectedLayerChanged -= HandleSelectedLayerChanged;
 			active_document.Layers.LayerPropertyChanged -= HandleLayerPropertyChanged;
+			active_document.Layers.LayersRearranged -= HandleLayersRearranged;
 		}
 
 		// Clear out old items and rebuild.
@@ -474,6 +497,7 @@ public sealed partial class LayersListView
 		doc.Layers.LayerRemoved += HandleLayerRemoved;
 		doc.Layers.SelectedLayerChanged += HandleSelectedLayerChanged;
 		doc.Layers.LayerPropertyChanged += HandleLayerPropertyChanged;
+		doc.Layers.LayersRearranged += HandleLayersRearranged;
 	}
 
 	private void HandleHistoryChanged (object? sender, EventArgs e)
@@ -482,10 +506,8 @@ public sealed partial class LayersListView
 
 		// Update the list view items to refresh their corresponding widgets.
 		// This update should ideally be done through gobject property bindings instead, but we don't have the ability to add custom properties yet
-		for (uint i = 0; i < list_model.GetNItems (); ++i) {
-			LayersListViewItem item = (LayersListViewItem) list_model.GetObject (i)!;
+		foreach ((_, _, LayersListViewItem item) in LayerAndFolderRows ().ToList ())
 			item.NotifyLayerModified ();
-		}
 
 		// The shape-creation history item is pushed *before* the engine's ShapeObjects are persisted
 		// (same synchronous gesture), so reading them now would lag one shape behind. Defer to idle so
@@ -511,9 +533,9 @@ public sealed partial class LayersListView
 			child_models.Remove (stale);
 
 		bool replacedRow = false;
-		for (uint i = 0; i < list_model.GetNItems (); ++i)
-			if (list_model.GetObject (i) is LayersListViewItem item && item.UserLayer is { } layer)
-				replacedRow |= RefreshRow (i, layer);
+		foreach ((Gio.ListStore rows, uint position, LayersListViewItem item) in LayerAndFolderRows ().ToList ())
+			if (item.UserLayer is { } layer)
+				replacedRow |= RefreshRow (rows, position, layer);
 
 		// Replacing a root row makes the SingleSelection drop its selection (often snapping the dock
 		// highlight to another layer), even though the document's current layer is unchanged — e.g.
@@ -531,10 +553,10 @@ public sealed partial class LayersListView
 
 	// Brings one layer's row and its object sub-rows up to date. Returns true if the root row had to
 	// be replaced (which loses the dock selection — see the caller).
-	private bool RefreshRow (uint position, UserLayer layer)
+	private bool RefreshRow (Gio.ListStore rows, uint position, UserLayer layer)
 	{
 		if (!HasSubRows (layer))
-			return DropChildModel (position, layer);
+			return DropChildModel (rows, position, layer);
 
 		bool isFirstObject = !child_models.TryGetValue (layer, out Gio.ListStore? store);
 
@@ -564,7 +586,7 @@ public sealed partial class LayersListView
 		if (!isFirstObject)
 			return false;
 
-		LayersListViewItem replacement = ReplaceRow (position, layer);
+		LayersListViewItem replacement = ReplaceRow (rows, position, layer);
 		// Expand it so the object that just appeared is visible without a manual click.
 		ExpandRowFor (replacement);
 		return true;
@@ -622,21 +644,31 @@ public sealed partial class LayersListView
 
 	// The layer holds no objects: drop its child model and replace the row so it stops being
 	// expandable. No-op (and no row replacement) if it never had one.
-	private bool DropChildModel (uint position, UserLayer layer)
+	private bool DropChildModel (Gio.ListStore rows, uint position, UserLayer layer)
 	{
 		if (!child_models.Remove (layer))
 			return false;
 
-		ReplaceRow (position, layer);
+		ReplaceRow (rows, position, layer);
 		return true;
 	}
 
-	private LayersListViewItem ReplaceRow (uint position, UserLayer layer)
+	private LayersListViewItem ReplaceRow (Gio.ListStore rows, uint position, UserLayer layer)
 	{
 		LayersListViewItem replacement = LayersListViewItem.New (active_document!, layer);
-		list_model.Remove (position);
-		list_model.Insert (position, replacement);
+		rows.Remove (position);
+		rows.Insert (position, replacement);
 		return replacement;
+	}
+
+	// Every folder row and layer row, with the store holding it and its position there: the root
+	// rows, then each folder's layer rows. Object and mask sub-rows are not included.
+	private IEnumerable<(Gio.ListStore Rows, uint Position, LayersListViewItem Item)> LayerAndFolderRows ()
+	{
+		foreach (Gio.ListStore rows in folder_models.Values.Prepend (list_model))
+			for (uint i = 0; i < rows.GetNItems (); ++i)
+				if (rows.GetObject (i) is LayersListViewItem item)
+					yield return (rows, i, item);
 	}
 
 	// Expands the tree row holding the given item, if it is currently in the tree.
@@ -650,6 +682,43 @@ public sealed partial class LayersListView
 				return;
 			}
 		}
+	}
+
+	private void ExpandFolderRow (LayerFolder folder)
+	{
+		for (uint i = 0; i < tree_model.GetNItems (); ++i) {
+			Gtk.TreeListRow? row = tree_model.GetRow (i);
+			if (row?.GetItem () is LayersListViewItem item && item.Folder == folder) {
+				row.SetExpanded (true);
+				return;
+			}
+		}
+	}
+
+	// Expands every folder and layer row matching shouldExpand, children of newly expanded rows
+	// included (the row count is re-read as rows open).
+	private void ExpandRows (Func<LayersListViewItem, bool> shouldExpand)
+	{
+		for (uint i = 0; i < tree_model.GetNItems (); ++i) {
+			Gtk.TreeListRow? row = tree_model.GetRow (i);
+			if (row?.GetItem () is LayersListViewItem item && !item.IsObjectRow && !item.IsMaskRow && shouldExpand (item))
+				row.SetExpanded (true);
+		}
+	}
+
+	// What an expandable row stands for, across a rebuild that replaces the row objects.
+	private static object? RowKey (LayersListViewItem item)
+		=> item.Folder ?? (object?) item.UserLayer;
+
+	private HashSet<object> ExpandedRowKeys ()
+	{
+		HashSet<object> keys = [];
+		for (uint i = 0; i < tree_model.GetNItems (); ++i) {
+			Gtk.TreeListRow? row = tree_model.GetRow (i);
+			if (row is not null && row.GetExpanded () && row.GetItem () is LayersListViewItem item && RowKey (item) is { } key)
+				keys.Add (key);
+		}
+		return keys;
 	}
 
 	// Moves the selected object sub-row one step up (+1) or down (-1) in its layer's z-order, for
@@ -731,11 +800,15 @@ public sealed partial class LayersListView
 		if (active_document is null || active_document.Layers.IndexOf (layer) < 0)
 			return;
 
-		// The layer may never have been expanded, so its child model may not exist yet.
-		// RefreshRow creates, populates and expands it; a no-op when already current.
-		for (uint i = 0; i < list_model.GetNItems (); ++i) {
-			if (list_model.GetObject (i) is LayersListViewItem item && !item.IsObjectRow && item.UserLayer == layer) {
-				RefreshRow (i, layer);
+		// The layer may sit in a collapsed folder, and may never have been expanded, so its child
+		// model may not exist yet. RefreshRow creates, populates and expands it; a no-op when
+		// already current.
+		if (layer.Folder is { } folder)
+			ExpandFolderRow (folder);
+
+		foreach ((Gio.ListStore rows, uint position, LayersListViewItem item) in LayerAndFolderRows ()) {
+			if (item.UserLayer == layer) {
+				RefreshRow (rows, position, layer);
 				break;
 			}
 		}
@@ -745,9 +818,13 @@ public sealed partial class LayersListView
 		list_view.ScrollToSelectedItem (selection_model);
 	}
 
-	// Selects the row for a layer (the layer's own row, not one of its object rows).
-	private void SelectLayerRow (UserLayer layer)
+	// Selects the row for a layer (the layer's own row, not one of its object rows). With reveal,
+	// a collapsed folder holding the layer is opened first; without, its row is left unselected.
+	private void SelectLayerRow (UserLayer layer, bool reveal = true)
 	{
+		if (reveal && layer.Folder is { } folder)
+			ExpandFolderRow (folder);
+
 		uint n = tree_model.GetNItems ();
 		for (uint i = 0; i < n; ++i) {
 			LayersListViewItem? item = ItemAt (i);
@@ -762,6 +839,12 @@ public sealed partial class LayersListView
 	private void HandleLayerAdded (object? sender, IndexEventArgs e)
 	{
 		ArgumentNullException.ThrowIfNull (active_document);
+
+		// Root rows mirror the layers one to one only while there are no folders.
+		if (ShowsFolders ()) {
+			RebuildRows ();
+			return;
+		}
 
 		int count = active_document.Layers.Count ();
 		if (e.Index < 0 || e.Index >= count)
@@ -780,29 +863,109 @@ public sealed partial class LayersListView
 			// changes). Rebuild the whole list from the document instead, and log so the desync
 			// is diagnosable rather than silent.
 			Console.Error.WriteLine ($"LayersListView: incremental layer-add failed, rebuilding from document: {ex}");
-			list_model.RemoveMultiple (0, list_model.GetNItems ());
-			child_models.Clear ();
-			PopulateLayerRows (active_document);
+			RebuildRows ();
 			return;
 		}
 		list_view.ScrollToSelectedItem (selection_model);
 	}
 
-	// Fill list_model from a document's layers, top layer first, and move the selection onto its
-	// active layer. Caller clears list_model / child_models first.
+	// Fill list_model from a document's layers, top layer first, with folders open, and move the
+	// selection onto its active layer. Caller clears list_model / child_models first.
 	private void PopulateLayerRows (Document doc)
 	{
-		foreach (var layer in doc.Layers.UserLayers.Reverse ())
-			list_model.Append (LayersListViewItem.New (doc, layer));
+		folder_models.Clear ();
+		AppendLayerRows (doc);
+		ExpandRows (item => item.IsFolderRow);
 
 		int cur = doc.Layers.CurrentUserLayerIndex;
 		if (cur >= 0 && cur < doc.Layers.Count ())
 			SelectLayerRow (doc.Layers[cur]);
 	}
 
+	// A run of layers in one folder becomes one folder row holding their rows.
+	private void AppendLayerRows (Document doc)
+	{
+		foreach (UserLayer layer in doc.Layers.UserLayers.Reverse ()) {
+			LayersListViewItem row = LayersListViewItem.New (doc, layer);
+			if (layer.Folder is not { } folder) {
+				list_model.Append (row);
+				continue;
+			}
+
+			if (!folder_models.TryGetValue (folder, out Gio.ListStore? rows)) {
+				rows = Gio.ListStore.New (LayersListViewItem.GetGType ());
+				folder_models[folder] = rows;
+				list_model.Append (LayersListViewItem.NewFolderRow (doc, folder));
+			}
+			rows.Append (row);
+		}
+	}
+
+	private bool ShowsFolders ()
+		=> folder_models.Count > 0 || active_document!.Layers.UserLayers.Any (layer => layer.Folder is not null);
+
+	// Rebuilds every row from the document. Folders and layers keep their expansion (a folder new to
+	// the panel opens, so a layer just put in one stays in view), and the selection goes back on the
+	// current layer's row — or its mask row while the mask is the paint target — with the selection
+	// handler muted: a rebuild must not change the current layer or end an edit.
+	private void RebuildRows ()
+	{
+		Document doc = active_document!;
+		HashSet<object> expanded = ExpandedRowKeys ();
+		HashSet<LayerFolder> shownFolders = [.. folder_models.Keys];
+
+		bool wasChangingSelection = changing_selection;
+		changing_selection = true;
+		try {
+			list_model.RemoveMultiple (0, list_model.GetNItems ());
+			folder_models.Clear ();
+			AppendLayerRows (doc);
+			ExpandRows (item => expanded.Contains (RowKey (item)!) || (item.Folder is { } folder && !shownFolders.Contains (folder)));
+			SelectCurrentRow (doc);
+		} finally {
+			changing_selection = wasChangingSelection;
+		}
+
+		RestoreObjectRowSelection ();
+		list_view.ScrollToSelectedItem (selection_model);
+	}
+
+	private void SelectCurrentRow (Document doc)
+	{
+		int cur = doc.Layers.CurrentUserLayerIndex;
+		if (cur < 0 || cur >= doc.Layers.Count ())
+			return;
+
+		UserLayer layer = doc.Layers[cur];
+		if (LayerMaskSelection.IsActiveMaskLayer (layer) && SelectFirstRow (item => item.IsMaskRow && item.UserLayer == layer))
+			return;
+
+		SelectFirstRow (item => !item.IsObjectRow && !item.IsMaskRow && item.UserLayer == layer);
+	}
+
+	private bool SelectFirstRow (Func<LayersListViewItem, bool> matches)
+	{
+		for (uint i = 0; i < tree_model.GetNItems (); ++i) {
+			if (ItemAt (i) is not { } item || !matches (item))
+				continue;
+
+			selection_model.SelectItem (i, unselectRest: true);
+			return true;
+		}
+		return false;
+	}
+
+	private void HandleLayersRearranged (object? sender, EventArgs e)
+		=> RebuildRows ();
+
 	private void HandleLayerRemoved (object? sender, IndexEventArgs e)
 	{
 		ArgumentNullException.ThrowIfNull (active_document);
+
+		if (ShowsFolders ()) {
+			RebuildRows ();
+			return;
+		}
 
 		int count = active_document.Layers.Count (); // count after removal
 							     // e.Index is the doc index that was removed.
@@ -817,6 +980,10 @@ public sealed partial class LayersListView
 		} catch {
 			// Ignore if already removed via move sequence.
 		}
+
+		// Removing the selected row empties the selection (autoselect is off), and deleting a layer
+		// raises no SelectedLayerChanged of its own, so put the highlight back on the current layer.
+		HandleSelectedLayerChanged (this, EventArgs.Empty);
 		list_view.ScrollToSelectedItem (selection_model);
 	}
 

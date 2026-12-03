@@ -37,6 +37,7 @@ public sealed class DocumentLayers
 	public event EventHandler<IndexEventArgs>? LayerRemoved;
 	public event EventHandler? SelectedLayerChanged;
 	public event PropertyChangedEventHandler? LayerPropertyChanged;
+	public event EventHandler? LayersRearranged;
 
 	/// <summary>
 	/// Gets the currently selected user created layer.
@@ -120,6 +121,10 @@ public sealed class DocumentLayers
 			string.IsNullOrEmpty (name)
 			? CreateLayer ()
 			: CreateLayer (name);
+
+		// A layer added above one in a folder lands inside that folder.
+		if (CurrentUserLayerIndex >= 0)
+			layer.Folder = CurrentUserLayer.Folder;
 
 		user_layers.Insert (++CurrentUserLayerIndex, layer);
 
@@ -249,6 +254,7 @@ public sealed class DocumentLayers
 
 		layer.Hidden = source.Hidden;
 		layer.Opacity = source.Opacity;
+		layer.Folder = source.Folder;
 
 		// Live objects (shapes/text) are part of the layer, so a duplicate gets its own copies.
 		// The caller re-renders the new layer's object surface from them.
@@ -363,7 +369,7 @@ public sealed class DocumentLayers
 		foreach (UserLayer userLayer in user_layers) {
 			bool isCurrent = userLayer == CurrentUserLayer;
 
-			if (!userLayer.Hidden) {
+			if (!userLayer.Hidden && userLayer.Folder is not { Hidden: true }) {
 				bool firstPiece = true;
 				foreach (Layer layer in userLayer.GetLayersToPaint ()) {
 					yield return layer;
@@ -501,6 +507,31 @@ public sealed class DocumentLayers
 	public void SetCurrentUserLayer (UserLayer layer)
 	{
 		SetCurrentUserLayer (user_layers.IndexOf (layer));
+	}
+
+	/// <summary>
+	/// Reorders the layers and reassigns their folders to match <paramref name="arrangement"/>
+	/// (bottom to top, holding every layer once). The current layer stays current.
+	/// </summary>
+	public void Rearrange (IReadOnlyList<LayerSlot> arrangement)
+	{
+		if (arrangement.Count != user_layers.Count)
+			throw new ArgumentException ("An arrangement must hold every layer once.", nameof (arrangement));
+
+		UserLayer current = CurrentUserLayer;
+
+		user_layers.Clear ();
+		foreach (LayerSlot slot in arrangement) {
+			slot.Layer.Folder = slot.Folder;
+			user_layers.Add (slot.Layer);
+		}
+
+		CurrentUserLayerIndex = user_layers.IndexOf (current);
+
+		LayersRearranged?.Invoke (this, EventArgs.Empty);
+		SelectedLayerChanged?.Invoke (this, EventArgs.Empty);
+
+		document.Workspace.Invalidate ();
 	}
 
 	/// <summary>

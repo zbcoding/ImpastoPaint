@@ -53,6 +53,9 @@ public sealed class UserLayer : Layer
 		ObjectLayer = new ReEditableLayer (this);
 	}
 
+	/// <summary>The layers-panel folder this layer sits in, or null. See <see cref="LayerFolder"/>.</summary>
+	public LayerFolder? Folder { get; set; }
+
 	/// <summary>
 	/// The single surface every live object (shape or text) renders into, in z-order. Replaces the
 	/// old per-kind ShapeLayer/TextLayer pair so blend modes composite across kinds.

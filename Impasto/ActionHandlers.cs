@@ -173,6 +173,8 @@ public sealed class ActionHandlers
 		PintaCore.Actions.Layers.RotateZoom.Sensitive = enable;
 		PintaCore.Actions.Layers.MoveLayerUp.Sensitive = enable;
 		PintaCore.Actions.Layers.MoveLayerDown.Sensitive = enable;
+		PintaCore.Actions.Layers.AddToNewFolder.Sensitive = enable;
+		PintaCore.Actions.Layers.RemoveFromFolder.Sensitive = enable;
 		PintaCore.Actions.Layers.Properties.Sensitive = enable;
 
 		PintaCore.Actions.Adjustments.ToggleActionsSensitive (enable);

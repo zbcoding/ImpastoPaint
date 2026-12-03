@@ -10,6 +10,16 @@ entries, is upstream Pinta work; the Impasto sections cover changes made in this
 
 Changes for the next release go here.
 
+### Added
+
+- Layer folders: right-click a layer and choose **Add to New Folder** to start a collapsible
+  section in the Layers panel. Drag layers onto the folder's row, or among its layers while it
+  is expanded, to add them; drag the folder's row to move all of its layers at once. The
+  folder's checkbox hides or shows everything in it, and right-clicking its row renames or
+  removes it. Folders only group layers: each layer still blends on its own. Move Layer
+  Up/Down steps a layer out of or into a folder at its edge. Folders are saved in `.ora` files
+  and read from other applications' ORA layer groups.
+
 ## Impasto - [0.7.7](https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.7.7) - 2026-11-26
 
 ### Fixed

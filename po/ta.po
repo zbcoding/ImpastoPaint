@@ -3839,7 +3839,7 @@ msgid "Save Palette File"
 msgstr "தட்டு கோப்பை சேமிக்கவும்"
 
 #: ../Pinta.Core/Actions/FileActions.cs:138
-msgid "Save as Impasto project..."
+msgid "Save as Impasto project (.ora)..."
 msgstr ""
 
 #: ../Impasto/Actions/File/CloseDocumentAction.cs:97

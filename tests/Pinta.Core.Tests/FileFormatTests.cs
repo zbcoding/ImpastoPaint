@@ -480,7 +480,7 @@ internal sealed class FileFormatTests
 	// rules left the suite green; b1fec3c8 fixed the first of them after it had shipped broken.
 
 	// A format-first command is the one caller whose format the typed name does not get to
-	// overrule: "sketch.png" typed into "Save as Impasto project..." comes back as "sketch.ora"
+	// overrule: "sketch.png" typed into "Save as Impasto project (.ora)..." comes back as "sketch.ora"
 	// instead of writing flattened png bytes from under a menu item that promised a project.
 	[Test]
 	public void DecideSaveFormat_RequestedFormatOutranksTheTypedExtension ()
@@ -609,7 +609,7 @@ internal sealed class FileFormatTests
 		});
 	}
 
-	// "Save as Impasto project..." resolves this file type and silently falls back to a plain
+	// "Save as Impasto project (.ora)..." resolves this file type and silently falls back to a plain
 	// Save As if it can't export or isn't registered, so the command is only as good as this.
 	[Test]
 	public void ProjectFileType_ExportsWithLayersIntact ()

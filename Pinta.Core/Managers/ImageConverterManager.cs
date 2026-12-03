@@ -37,7 +37,7 @@ public sealed class ImageConverterManager
 	/// <summary>
 	/// Impasto: the file type an Impasto project is saved as. OpenRaster is the only export
 	/// format that keeps layers, masks, text and shape objects and effect nodes editable - the
-	/// other formats write flattened pixels - so it is what "Save as Impasto project..." picks.
+	/// other formats write flattened pixels - so it is what "Save as Impasto project (.ora)..." picks.
 	/// </summary>
 	public const string ProjectFileType = "ora";
 
@@ -294,7 +294,7 @@ public sealed class ImageConverterManager
 	/// one ("foo.tar.gz" -> ".gz") both land there, and both need the correction below, or the
 	/// fallback format's bytes get written silently under the name's original extension.
 	///
-	/// A format a command asked for (e.g. "Save as Impasto project...") is the one thing a typed
+	/// A format a command asked for (e.g. "Save as Impasto project (.ora)...") is the one thing a typed
 	/// extension does not overrule, so any extension but that format's own is replaced by it -
 	/// "sketch.png" typed into the project dialog comes back as "sketch.ora" rather than writing
 	/// flattened png bytes from under a menu item that promised a project. Otherwise the name

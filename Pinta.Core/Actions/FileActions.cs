@@ -135,7 +135,7 @@ public sealed class FileActions
 
 		SaveAsProject = new Command (
 			"saveAsProject",
-			Translations.GetString ("Save as Impasto project..."),
+			Translations.GetString ("Save as Impasto project (.ora)..."),
 			null,
 			Resources.StandardIcons.DocumentSaveAs);
 

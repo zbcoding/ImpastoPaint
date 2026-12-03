@@ -86,7 +86,7 @@ internal sealed class SaveDocumentImplmentationAction : IActionHandler
 	}
 
 	/// <summary>
-	/// The format a format-first command (e.g. "Save as Impasto project...") asked for, or null
+	/// The format a format-first command (e.g. "Save as Impasto project (.ora)...") asked for, or null
 	/// when it asked for none, or for one that cannot export here - an add-in can unregister a
 	/// format, and a missing one should degrade to the ordinary Save As rather than fail.
 	/// </summary>

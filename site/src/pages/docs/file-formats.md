@@ -24,7 +24,7 @@ Besides the formats Impasto handles itself, it uses the image loaders installed 
 
 - **File > Save** (<kbd>Ctrl</kbd>+<kbd>S</kbd>) writes back to the file you opened, in the same format.
 - **File > Save As...** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>) lets you pick a new name and format. Choose the format from the file type list, or type a name with the extension you want. If the name has no extension, or one Impasto doesn't recognize, the dialog comes back with the selected format's extension filled in. Save As remembers the last format you used.
-- **File > Save as Impasto project...** saves as OpenRaster. The dialog offers only the project format and fills in the `.ora` extension for you. It has no default shortcut.
+- **File > Save as Impasto project (.ora)...** saves as OpenRaster. The dialog offers only the project format and fills in the `.ora` extension for you. It has no default shortcut.
 
 Shortcuts can be changed in the Keyboard Shortcuts dialog; see [Keyboard shortcuts](/docs/keyboard-shortcuts/).
 

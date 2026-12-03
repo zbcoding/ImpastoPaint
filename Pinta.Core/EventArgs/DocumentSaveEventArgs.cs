@@ -35,7 +35,7 @@ public sealed class DocumentSaveEventArgs : EventArgs
 
 	/// <summary>
 	/// Impasto: the file type the save command picked for the user, or null to let the Save As
-	/// dialog decide as usual. Set by format-first commands such as "Save as Impasto project...",
+	/// dialog decide as usual. Set by format-first commands such as "Save as Impasto project (.ora)...",
 	/// which know the format before the dialog opens and can therefore pre-fill its extension -
 	/// something the generic Save As must not do, because a pre-filled extension silently beats
 	/// the format the user picks in the dialog's own type dropdown.

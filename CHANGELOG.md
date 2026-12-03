@@ -364,7 +364,7 @@ Changes for the next release go here.
 
 ### Added
 
-- **File > Save as Impasto project...** saves the open image as an OpenRaster (`.ora`) file, the
+- **File > Save as Impasto project (.ora)...** saves the open image as an OpenRaster (`.ora`) file, the
   only format Impasto exports that keeps layers, masks, text, shapes and effect nodes editable.
   It was always available through the Save As dialog's type dropdown, but only to someone who
   already knew that `.ora` is what an Impasto project is. Because the command picks the format

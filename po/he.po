@@ -3794,7 +3794,7 @@ msgid "Save Palette File"
 msgstr "שמירת קובץ ערכת הצבעים"
 
 #: ../Pinta.Core/Actions/FileActions.cs:138
-msgid "Save as Impasto project..."
+msgid "Save as Impasto project (.ora)..."
 msgstr ""
 
 #: ../Impasto/Actions/File/CloseDocumentAction.cs:97

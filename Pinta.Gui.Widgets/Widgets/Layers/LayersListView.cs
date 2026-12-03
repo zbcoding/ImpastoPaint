@@ -247,11 +247,14 @@ public sealed partial class LayersListView
 		if (!HasSubRows (layer))
 			return null;
 
-		if (!child_models.TryGetValue (layer, out Gio.ListStore? store)) {
-			store = Gio.ListStore.New (LayersListViewItem.GetGType ());
-			child_models[layer] = store;
-		}
+		// A cached store is already current (RefreshRow and RebuildRows keep it so) and may already
+		// be in the tree. Refilling it here, inside GTK's own row creation, makes the tree rebind
+		// rows, which asks for child models again — recursing until the stack overflows.
+		if (child_models.TryGetValue (layer, out Gio.ListStore? store))
+			return store;
 
+		store = Gio.ListStore.New (LayersListViewItem.GetGType ());
+		child_models[layer] = store;
 		PopulateChildModel (store, layer);
 		return store;
 	}
@@ -919,6 +922,16 @@ public sealed partial class LayersListView
 		try {
 			list_model.RemoveMultiple (0, list_model.GetNItems ());
 			folder_models.Clear ();
+
+			// No row holds the cached object stores now, so they can be brought up to date without
+			// the reentrancy CreateChildModel has to avoid.
+			foreach (UserLayer layer in child_models.Keys.ToList ()) {
+				if (doc.Layers.IndexOf (layer) < 0 || !HasSubRows (layer))
+					child_models.Remove (layer);
+				else
+					PopulateChildModel (child_models[layer], layer);
+			}
+
 			AppendLayerRows (doc);
 			ExpandRows (item => expanded.Contains (RowKey (item)!) || (item.Folder is { } folder && !shownFolders.Contains (folder)));
 			SelectCurrentRow (doc);

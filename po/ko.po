@@ -21,7 +21,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pinta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 03:22-0600\n"
+"POT-Creation-Date: 2026-12-03 01:08-0600\n"
 "PO-Revision-Date: 2026-04-07 03:55+0000\n"
 "Last-Translator: VenusGirl <VenusGirl@outlook.com>\n"
 "Language-Team: Korean\n"
@@ -101,6 +101,7 @@ msgid "A triangle with equal sides, growing up or down from the first point."
 msgstr ""
 
 #. Translators: {0} and {1} are the width and height of an image in pixels.
+#: ../Pinta.Core/ImageFormats/OraFormat.cs:185
 #: ../Pinta.Core/ImageFormats/PsdFormat.cs:119
 #, csharp-format
 msgid "A {0} x {1} pixel image is too large to open"
@@ -118,14 +119,14 @@ msgstr "정보"
 msgid "About Impasto"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:150
-#: ../Pinta.Core/Actions/LayerActions.cs:287
+#: ../Pinta.Core/Actions/LayerActions.cs:153
+#: ../Pinta.Core/Actions/LayerActions.cs:306
 msgid "Add Layer Mask"
 msgstr ""
 
 #: ../Impasto/Actions/Edit/PasteAction.cs:203
-#: ../Pinta.Core/Actions/LayerActions.cs:73
-#: ../Pinta.Core/Actions/LayerActions.cs:688
+#: ../Pinta.Core/Actions/LayerActions.cs:76
+#: ../Pinta.Core/Actions/LayerActions.cs:772
 #: ../Pinta.Tools/Tools/MoveSelectedTool.cs:662
 msgid "Add New Layer"
 msgstr "새 레이어 추가"
@@ -147,6 +148,11 @@ msgstr ""
 
 #: ../Pinta.Core/Managers/KeyboardShortcutManager.cs:273
 msgid "Add control point at mouse position"
+msgstr ""
+
+#: ../Pinta.Core/Actions/LayerActions.cs:159
+#: ../Pinta.Core/Actions/LayerActions.cs:323
+msgid "Add to New Folder"
 msgstr ""
 
 #: ../Pinta.Gui.Widgets/Widgets/ToolBoxWidget.cs:204
@@ -344,13 +350,13 @@ msgstr "배경:"
 msgid "Backup"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:979
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1073
 msgid ""
 "Bake this layer's effects and objects into its pixels; they stop being "
 "editable."
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:980
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1074
 msgid "Bake this object into the layer's pixels; it stops being editable."
 msgstr ""
 
@@ -378,15 +384,15 @@ msgstr "쌍선형"
 msgid "Black and White"
 msgstr "흑백"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/PropertiesDialogGridBuilder.cs:35
+#: ../Pinta.Gui.Widgets/Widgets/Layers/PropertiesDialogGridBuilder.cs:36
 msgid "Blend Mode"
 msgstr "혼합 모드"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:924
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1018
 msgid "Blend Mode:"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:181
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:201
 #, csharp-format
 msgid "Blend Mode: {0}"
 msgstr ""
@@ -460,7 +466,7 @@ msgstr ""
 
 #: ../Pinta.Effects/Adjustments/BrightnessContrastEffect.cs:96
 #: ../Pinta.Effects/Effects/GlowEffect.cs:79
-#: ../Pinta.Gui.Widgets/Widgets/ColorWheelWidget.cs:80
+#: ../Pinta.Gui.Widgets/Widgets/ColorWheelWidget.cs:82
 msgid "Brightness"
 msgstr "밝기"
 
@@ -622,12 +628,12 @@ msgstr ""
 msgid "Change outline width."
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:969
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1063
 msgid ""
 "Change this effect's settings; the layer re-renders with the new values."
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:964
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1058
 msgid ""
 "Change this transform's settings; the layer re-renders with the new values."
 msgstr ""
@@ -927,12 +933,12 @@ msgid "Could not check for autosaved documents"
 msgstr ""
 
 #. Translators: {0} is the name of a layer, and {1} is the path to a .ora file.
-#: ../Pinta.Core/ImageFormats/OraFormat.cs:137
+#: ../Pinta.Core/ImageFormats/OraFormat.cs:140
 #, csharp-format
 msgid "Could not import layer \"{0}\" from {1}"
 msgstr "{1}에서 레이어 \"{0}\"을 가져올 수 없습니다"
 
-#: ../Pinta.Core/Actions/LayerActions.cs:415
+#: ../Pinta.Core/Actions/LayerActions.cs:484
 #: ../Pinta.Core/Extensions/OtherExtensions.cs:169
 #: ../Pinta.Core/Managers/WorkspaceManager.cs:471
 #: ../Pinta.Core/Managers/WorkspaceManager.cs:505
@@ -1027,24 +1033,24 @@ msgstr "기본값"
 msgid "Default canvas size (on application open):"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:989
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1083
 msgid "Delete"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:80
-#: ../Pinta.Core/Actions/LayerActions.cs:670
+#: ../Pinta.Core/Actions/LayerActions.cs:83
+#: ../Pinta.Core/Actions/LayerActions.cs:754
 msgid "Delete Layer"
 msgstr "레이어 삭제"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:365
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:434
 msgid "Delete Layer Mask"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1029
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1123
 msgid "Delete Mask"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:342
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:411
 msgid "Delete Object"
 msgstr ""
 
@@ -1090,6 +1096,10 @@ msgstr "자세히"
 msgid "Difference"
 msgstr "차이점"
 
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1148
+msgid "Dissolve the folder; its layers stay where they are."
+msgstr ""
+
 #: ../Pinta.Effects/Effects/FragmentEffect.cs:128
 #: ../Pinta.Effects/Effects/MotionBlurEffect.cs:150
 msgid "Distance"
@@ -1118,7 +1128,7 @@ msgstr "디더링"
 msgid "Do not switch tool"
 msgstr "도구를 전환하지 않음"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:183
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:203
 msgid "Double-click for Layer Properties"
 msgstr ""
 
@@ -1140,15 +1150,15 @@ msgstr ""
 "가장자리의 핸들을 끌면 그 가장자리가 자신을 따라 미끄러지며 선택한 픽셀이 기"
 "울어집니다."
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:184
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:204
 msgid "Drag and drop to reorder"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1354
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1557
 msgid "Drag and drop to reorder it on this layer"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1357
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1560
 msgid "Drag and drop to reorder, or onto another layer to move it there"
 msgstr ""
 
@@ -1164,6 +1174,10 @@ msgstr ""
 
 #: ../Pinta.Tools/Tools/TextTool.cs:2882
 msgid "Drag corner to resize the text box"
+msgstr ""
+
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1510
+msgid "Drag layers onto it, or among its layers, to add them"
 msgstr ""
 
 #: ../Pinta.Tools/Tools/MoveSelectedTool.cs:237
@@ -1200,8 +1214,8 @@ msgstr "보조 색상을 사용하여 텍스트의 윤곽선만 그립니다."
 msgid "Draw only the shape's outline, using the primary color."
 msgstr "기본 색상을 사용하여 도형의 윤곽선만 그립니다."
 
-#: ../Pinta.Core/Actions/LayerActions.cs:87
-#: ../Pinta.Core/Actions/LayerActions.cs:657
+#: ../Pinta.Core/Actions/LayerActions.cs:90
+#: ../Pinta.Core/Actions/LayerActions.cs:741
 msgid "Duplicate Layer"
 msgstr "레이어 복제"
 
@@ -1257,7 +1271,7 @@ msgstr ""
 msgid "Effe_cts"
 msgstr "효과(_C)"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:968
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1062
 msgid "Effect Settings..."
 msgstr ""
 
@@ -1272,7 +1286,7 @@ msgid "Electric"
 msgstr "전기"
 
 #: ../Pinta.Core/Classes/Re-editable/ObjectRasterizer.cs:149
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:153
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:170
 #: ../Pinta.Tools/Editable/EditEngines/EllipseEditEngine.cs:36
 #: ../Pinta.Tools/Tools/EllipseTool.cs:43
 msgid "Ellipse"
@@ -1303,7 +1317,7 @@ msgstr "선택 영역 지우기"
 msgid "Eraser"
 msgstr "지우개"
 
-#: ../Pinta.Core/ImageFormats/OraFormat.cs:138
+#: ../Pinta.Core/ImageFormats/OraFormat.cs:141
 msgid "Error"
 msgstr "오류"
 
@@ -1517,7 +1531,7 @@ msgstr "이미지를 평탄화하면 모든 레이어가 하나의 레이어로 
 
 #: ../Pinta.Core/Actions/ImageActions.cs:84
 #: ../Pinta.Core/Actions/ImageActions.cs:325
-#: ../Pinta.Core/Actions/LayerActions.cs:107
+#: ../Pinta.Core/Actions/LayerActions.cs:110
 msgid "Flip Horizontal"
 msgstr "수평 뒤집기"
 
@@ -1543,7 +1557,7 @@ msgstr "레이어 수직 뒤집기"
 
 #: ../Pinta.Core/Actions/ImageActions.cs:90
 #: ../Pinta.Core/Actions/ImageActions.cs:310
-#: ../Pinta.Core/Actions/LayerActions.cs:113
+#: ../Pinta.Core/Actions/LayerActions.cs:116
 msgid "Flip Vertical"
 msgstr "수직 뒤집기"
 
@@ -1573,6 +1587,12 @@ msgstr "플로이드-스타인버그"
 #: ../Pinta.Effects/Classes/ErrorDiffusionMatrix.cs:44
 msgid "Floyd-Steinberg Lite"
 msgstr "플로이드-스타인버그 라이트"
+
+#. Translators: {0} is a number that makes a new layer folder's name unique, e.g. "Folder 2".
+#: ../Pinta.Core/Classes/LayerFolder.cs:38
+#, csharp-format
+msgid "Folder {0}"
+msgstr ""
 
 #: ../Pinta.Core/Managers/WorkspaceManager.cs:352
 msgid "Folders cannot be opened."
@@ -1691,16 +1711,20 @@ msgstr ""
 msgid "Hex"
 msgstr "16진수"
 
-#: ../Impasto/Actions/Layers/LayerPropertiesAction.cs:134
 #: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:254
+msgid "Hide Folder"
+msgstr ""
+
+#: ../Impasto/Actions/Layers/LayerPropertiesAction.cs:134
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:281
 msgid "Hide Layer"
 msgstr "레이어 숨기기"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:416
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:485
 msgid "Hide Layer Mask"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:487
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:556
 msgid "Hide Object"
 msgstr ""
 
@@ -1759,12 +1783,12 @@ msgstr "가로 녹색(G)"
 msgid "Horizontal red (R)"
 msgstr "가로 빨간색 (R)"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:946
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1040
 msgid ""
 "How much of the effect is applied. At 0 the layer looks as it did before."
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:927
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1021
 msgid "How the effect's result is mixed back into the image it was applied to."
 msgstr ""
 
@@ -1834,7 +1858,7 @@ msgid "Image cannot be pasted"
 msgstr "이미지를 붙여넣을 수 없습니다"
 
 #: ../Impasto/Actions/File/OpenDocumentAction.cs:162
-#: ../Pinta.Core/Actions/LayerActions.cs:377
+#: ../Pinta.Core/Actions/LayerActions.cs:446
 msgid "Image files"
 msgstr "이미지 파일"
 
@@ -1911,7 +1935,7 @@ msgstr "Impasto는 다음 팔레트 형식을 지원합니다:"
 msgid "Import"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:447
+#: ../Pinta.Core/Actions/LayerActions.cs:516
 msgid "Import From File"
 msgstr "파일에서 가져오기"
 
@@ -1927,7 +1951,7 @@ msgstr ""
 msgid "Import Settings..."
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:101
+#: ../Pinta.Core/Actions/LayerActions.cs:104
 msgid "Import from File..."
 msgstr "파일에서 가져오기..."
 
@@ -2144,7 +2168,7 @@ msgid "Layer"
 msgstr "레이어"
 
 #: ../Pinta.Core/Classes/Re-editable/ObjectRasterizer.cs:699
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:140
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:157
 msgid "Layer Mask"
 msgstr ""
 
@@ -2157,28 +2181,32 @@ msgstr "레이어 불투명도"
 msgid "Layer Properties"
 msgstr "레이어 속성"
 
-#: ../Pinta.Core/Actions/LayerActions.cs:137
+#: ../Pinta.Core/Actions/LayerActions.cs:140
 msgid "Layer Properties..."
 msgstr "레이어 속성.."
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1352
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1555
 msgid ""
 "Layer effect: applies to everything below it on this layer, and stays "
 "editable."
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1333
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1509
+msgid "Layer folder: keeps related layers together."
+msgstr ""
+
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1536
 msgid "Layer mask: an alpha channel applied to the whole layer."
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1351
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1554
 msgid ""
 "Layer transform: applies to everything below it on this layer, and stays "
 "editable."
 msgstr ""
 
 #. Translators: {0} is a unique id for new layers, e.g. "Layer 2".
-#: ../Pinta.Core/Classes/DocumentLayers.cs:141
+#: ../Pinta.Core/Classes/DocumentLayers.cs:146
 #, csharp-format
 msgid "Layer {0}"
 msgstr "레이어 {0}"
@@ -2396,7 +2424,7 @@ msgid "Line"
 msgstr ""
 
 #: ../Pinta.Core/Classes/Re-editable/ObjectRasterizer.cs:152
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:156
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:173
 #: ../Pinta.Tools/Tools/LineCurveTool.cs:42
 msgid "Line/Curve"
 msgstr "선/곡선"
@@ -2488,8 +2516,8 @@ msgstr "중간"
 msgid "Menu Bar"
 msgstr "메뉴 표시줄"
 
-#: ../Pinta.Core/Actions/LayerActions.cs:94
-#: ../Pinta.Core/Actions/LayerActions.cs:573
+#: ../Pinta.Core/Actions/LayerActions.cs:97
+#: ../Pinta.Core/Actions/LayerActions.cs:657
 msgid "Merge Layer Down"
 msgstr "레이어 아래로 병합"
 
@@ -2542,21 +2570,28 @@ msgstr "모션 효과"
 msgid "Move"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1238
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1420
+msgid "Move Folder"
+msgstr ""
+
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1394
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1415
 msgid "Move Layer"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:131
-#: ../Pinta.Core/Actions/LayerActions.cs:554
+#: ../Pinta.Core/Actions/LayerActions.cs:134
+#: ../Pinta.Core/Actions/LayerActions.cs:631
+#: ../Pinta.Core/Actions/LayerActions.cs:638
 msgid "Move Layer Down"
 msgstr "레이어 아래로 이동"
 
-#: ../Pinta.Core/Actions/LayerActions.cs:125
-#: ../Pinta.Core/Actions/LayerActions.cs:532
+#: ../Pinta.Core/Actions/LayerActions.cs:128
+#: ../Pinta.Core/Actions/LayerActions.cs:596
+#: ../Pinta.Core/Actions/LayerActions.cs:603
 msgid "Move Layer Up"
 msgstr "레이어 위로 이동"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:581
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:650
 msgid "Move Object to Layer"
 msgstr ""
 
@@ -2817,11 +2852,11 @@ msgstr "확인"
 msgid "Object"
 msgstr "객체"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:457
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:526
 msgid "Object Blend Mode"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:436
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:505
 msgid "Object Opacity"
 msgstr ""
 
@@ -2856,12 +2891,12 @@ msgstr "유화"
 msgid "Opacity"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:944
-#: ../Pinta.Gui.Widgets/Widgets/Layers/PropertiesDialogGridBuilder.cs:44
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1038
+#: ../Pinta.Gui.Widgets/Widgets/Layers/PropertiesDialogGridBuilder.cs:45
 msgid "Opacity:"
 msgstr "투명도:"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:182
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:202
 #, csharp-format
 msgid "Opacity: {0}%"
 msgstr ""
@@ -2879,7 +2914,7 @@ msgid "Open Image"
 msgstr "이미지 열기"
 
 #: ../Impasto/Actions/File/OpenDocumentAction.cs:124
-#: ../Pinta.Core/Actions/LayerActions.cs:395
+#: ../Pinta.Core/Actions/LayerActions.cs:464
 msgid "Open Image File"
 msgstr "이미지 파일 열기"
 
@@ -2973,7 +3008,7 @@ msgstr ""
 msgid "Paint Bucket"
 msgstr "색칠"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1018
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1112
 msgid ""
 "Paint on the canvas to reveal the layer; erase to hide it. Right-click the "
 "row again for options."
@@ -3305,7 +3340,7 @@ msgstr "기본"
 msgid "Print"
 msgstr "출력"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:984
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1078
 msgid "Properties..."
 msgstr ""
 
@@ -3410,11 +3445,11 @@ msgstr "무작위 포인트 위치"
 msgid "Raster — fuses to layer"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:977
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1071
 msgid "Rasterize"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:144
+#: ../Pinta.Core/Actions/LayerActions.cs:147
 msgid "Rasterize All Objects"
 msgstr ""
 
@@ -3439,7 +3474,7 @@ msgstr ""
 msgid "Re-edit existing text"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1355
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1558
 msgid ""
 "Re-editable object: a live shape or text you can keep editing until you "
 "rasterize it."
@@ -3526,24 +3561,43 @@ msgstr "일반 대소문자입니다."
 msgid "Relief"
 msgstr "돋을새김"
 
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:308
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1147
+msgid "Remove Folder"
+msgstr ""
+
+#: ../Pinta.Core/Actions/LayerActions.cs:165
+#: ../Pinta.Core/Actions/LayerActions.cs:333
+msgid "Remove from Folder"
+msgstr ""
+
 #: ../Pinta.Core/Extensions/Gtk/GtkExtensions.Widget.cs:248
 #: ../Pinta.Tools/Tools/LassoSelectTool.cs:292
 msgid "Remove last point (Backspace)"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1030
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1124
 msgid "Remove this layer's mask; the layer renders unmasked."
+msgstr ""
+
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:296
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1167
+msgid "Rename Folder"
+msgstr ""
+
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1142
+msgid "Rename Folder..."
 msgstr ""
 
 #: ../Impasto/Actions/Layers/LayerPropertiesAction.cs:128
 msgid "Rename Layer"
 msgstr "레이어 이름 바꾸기"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:837
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:930
 msgid "Rename Layer..."
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:500
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:569
 msgid "Rename Object"
 msgstr ""
 
@@ -3559,7 +3613,7 @@ msgstr "렌더링"
 msgid "Rendering Effect"
 msgstr "렌더링 효과"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:523
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:592
 msgid "Reorder Object"
 msgstr ""
 
@@ -3704,19 +3758,23 @@ msgstr ""
 msgid "Right click to move"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1353
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1556
 msgid "Right-click to change its settings, blending and strength"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1335
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1538
 msgid "Right-click to delete the mask"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1356
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1511
+msgid "Right-click to rename or remove the folder"
+msgstr ""
+
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1559
 msgid "Right-click to set blend mode and opacity, or open its properties"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:119
+#: ../Pinta.Core/Actions/LayerActions.cs:122
 msgid "Rotate / Zoom Layer..."
 msgstr "회전 / 레이어 확대↔축소..."
 
@@ -3773,7 +3831,7 @@ msgid "Rounded Line Shape"
 msgstr "둥근 선 모양"
 
 #: ../Pinta.Core/Classes/Re-editable/ObjectRasterizer.cs:150
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:154
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:171
 #: ../Pinta.Tools/Tools/RoundedRectangleTool.cs:43
 msgid "Rounded Rectangle"
 msgstr "둥근 사각형"
@@ -3904,7 +3962,7 @@ msgstr ""
 msgid "Select previous control point"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1334
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1537
 msgid "Select this row to paint the mask; paint reveals, erase hides"
 msgstr ""
 
@@ -3969,7 +4027,7 @@ msgid "Settings..."
 msgstr ""
 
 #: ../Pinta.Core/Classes/Re-editable/ObjectRasterizer.cs:153
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:157
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:174
 msgid "Shape"
 msgstr ""
 
@@ -4043,7 +4101,7 @@ msgstr "단축키"
 msgid "Shortcut keys:"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:192
+#: ../Pinta.Core/Actions/LayerActions.cs:207
 #: ../Pinta.Core/HistoryItems/SoloLayerHistoryItem.cs:26
 msgid "Show All Layers"
 msgstr ""
@@ -4052,21 +4110,25 @@ msgstr ""
 msgid "Show Axonometric Grid"
 msgstr "축사투영 격자 표시"
 
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:254
+msgid "Show Folder"
+msgstr ""
+
 #: ../Impasto/Dialogs/CanvasGridSettingsDialog.cs:57
 #: ../Pinta.Core/Actions/ViewActions.cs:137
 msgid "Show Grid"
 msgstr "격자 표시"
 
 #: ../Impasto/Actions/Layers/LayerPropertiesAction.cs:134
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:254
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:281
 msgid "Show Layer"
 msgstr "레이어 표시"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:416
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:485
 msgid "Show Layer Mask"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:487
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:556
 msgid "Show Object"
 msgstr ""
 
@@ -4187,13 +4249,13 @@ msgstr "부드러운 초상화"
 msgid "Softness"
 msgstr "부드러움"
 
-#: ../Pinta.Core/Actions/LayerActions.cs:156
+#: ../Pinta.Core/Actions/LayerActions.cs:171
 #: ../Pinta.Core/HistoryItems/SoloLayerHistoryItem.cs:27
 msgid "Solo Layer"
 msgstr ""
 
 #. Translators: {0} is a layer number from 1 to 5, counting up from the bottom layer.
-#: ../Pinta.Core/Actions/LayerActions.cs:179
+#: ../Pinta.Core/Actions/LayerActions.cs:194
 #, csharp-format
 msgid "Solo Layer {0}"
 msgstr ""
@@ -4247,7 +4309,7 @@ msgstr ""
 msgid "Strength"
 msgstr "세기"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:944
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1038
 msgid "Strength:"
 msgstr ""
 
@@ -4289,7 +4351,7 @@ msgid "Switch to the Pencil tool, ready to draw with the picked color."
 msgstr "연필 도구로 전환하여 선택한 색상으로 바로 그릴 수 있습니다."
 
 #: ../Pinta.Core/Classes/Re-editable/ObjectRasterizer.cs:142
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:147
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:164
 #: ../Pinta.Tools/Tools/TextTool.cs:149
 msgid "Text"
 msgstr "글자"
@@ -4637,7 +4699,7 @@ msgstr ""
 msgid "Transform Settings"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:963
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1057
 msgid "Transform Settings..."
 msgstr ""
 
@@ -4707,7 +4769,7 @@ msgid "Transparent"
 msgstr "투명"
 
 #: ../Pinta.Core/Classes/Re-editable/ObjectRasterizer.cs:151
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:155
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:172
 #: ../Pinta.Tools/Tools/TriangleTool.cs:43
 msgid "Triangle"
 msgstr ""
@@ -4810,7 +4872,7 @@ msgstr ""
 msgid "Unsaved Image {0}"
 msgstr "저장되지 않은 이미지 {0}"
 
-#: ../Pinta.Core/Actions/LayerActions.cs:473
+#: ../Pinta.Core/Actions/LayerActions.cs:542
 #: ../Pinta.Core/Managers/WorkspaceManager.cs:387
 msgid "Unsupported file format"
 msgstr "지원하지 않는 파일 형식"
@@ -4889,7 +4951,7 @@ msgstr "보기"
 msgid "Vignette"
 msgstr "삽화"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/PropertiesDialogGridBuilder.cs:33
+#: ../Pinta.Gui.Widgets/Widgets/Layers/PropertiesDialogGridBuilder.cs:34
 msgid "Visible"
 msgstr "표시"
 
@@ -5076,7 +5138,7 @@ msgstr "창(_W)"
 msgid "draw;drawing;paint;painting;graphics;raster;2d;"
 msgstr "그리기;그림;페인트;회화;그래픽;래스터;2D;"
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:296
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:365
 msgid "every effect and object on this layer"
 msgstr ""
 
@@ -5151,17 +5213,17 @@ msgstr ""
 msgid "{0} and drag: rotate the whole shape."
 msgstr ""
 
-#: ../Pinta.Core/Classes/DocumentLayers.cs:298
+#: ../Pinta.Core/Classes/DocumentLayers.cs:304
 #, csharp-format
 msgid "{0} copy"
 msgstr "{0} 복사"
 
-#: ../Pinta.Core/Classes/DocumentLayers.cs:300
+#: ../Pinta.Core/Classes/DocumentLayers.cs:306
 #, csharp-format
 msgid "{0} copy (1)"
 msgstr ""
 
-#: ../Pinta.Core/Classes/DocumentLayers.cs:301
+#: ../Pinta.Core/Classes/DocumentLayers.cs:307
 #, csharp-format
 msgid "{0} copy ({1})"
 msgstr ""
@@ -5241,7 +5303,7 @@ msgid "…and {0} more"
 msgstr ""
 
 #. Translators: a layer modifier row in the layers dock; it applies to everything below it.
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:143
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:160
 #, csharp-format
 msgid "▼ {0}"
 msgstr ""

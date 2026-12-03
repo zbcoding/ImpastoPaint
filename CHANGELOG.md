@@ -6,9 +6,11 @@ Impasto is a fork of the [Pinta Project](https://github.com/PintaProject/Pinta).
 Everything below the "Pinta Project history" heading, plus the "Inherited from Pinta"
 entries, is upstream Pinta work; the Impasto sections cover changes made in this fork.
 
-## Impasto - [Unreleased](https://github.com/zbcoding/ImpastoPaint/compare/v0.7.7...main)
+## Impasto - [Unreleased](https://github.com/zbcoding/ImpastoPaint/compare/v0.8.0...main)
 
 Changes for the next release go here.
+
+## Impasto - [0.8.0](https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.8.0) - 2026-12-03
 
 ### Added
 
@@ -19,8 +21,14 @@ Changes for the next release go here.
   removes it. Folders only group layers: each layer still blends on its own. Move Layer
   Up/Down steps a layer out of or into a folder at its edge. Folders are saved in `.ora` files
   and read from other applications' ORA layer groups.
-- The Mode button on the shape and Text tool toolbars shows a **Ras.** or **Obj.** badge, the same
-  marker editable objects carry, so the current mode reads at a glance.
+- The Mode button on the shape and Text tool toolbars shows a **Ras.** or **Obj.** badge, the
+  same marker editable objects carry, so the current mode reads at a glance.
+
+### Changed
+
+- The project save command is labelled **Save as Impasto project (.ora)...**.
+- Layer, folder and object names are limited to 255 characters, in the name fields and when
+  a file is opened.
 
 ### Security
 

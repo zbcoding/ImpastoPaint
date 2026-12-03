@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 03:22-0600\n"
+"POT-Creation-Date: 2026-12-03 01:08-0600\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -77,6 +77,7 @@ msgid "A triangle with equal sides, growing up or down from the first point."
 msgstr ""
 
 #. Translators: {0} and {1} are the width and height of an image in pixels.
+#: ../Pinta.Core/ImageFormats/OraFormat.cs:185
 #: ../Pinta.Core/ImageFormats/PsdFormat.cs:119
 #, csharp-format
 msgid "A {0} x {1} pixel image is too large to open"
@@ -94,14 +95,14 @@ msgstr ""
 msgid "About Impasto"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:150
-#: ../Pinta.Core/Actions/LayerActions.cs:287
+#: ../Pinta.Core/Actions/LayerActions.cs:153
+#: ../Pinta.Core/Actions/LayerActions.cs:306
 msgid "Add Layer Mask"
 msgstr ""
 
 #: ../Impasto/Actions/Edit/PasteAction.cs:203
-#: ../Pinta.Core/Actions/LayerActions.cs:73
-#: ../Pinta.Core/Actions/LayerActions.cs:688
+#: ../Pinta.Core/Actions/LayerActions.cs:76
+#: ../Pinta.Core/Actions/LayerActions.cs:772
 #: ../Pinta.Tools/Tools/MoveSelectedTool.cs:662
 msgid "Add New Layer"
 msgstr ""
@@ -123,6 +124,11 @@ msgstr ""
 
 #: ../Pinta.Core/Managers/KeyboardShortcutManager.cs:273
 msgid "Add control point at mouse position"
+msgstr ""
+
+#: ../Pinta.Core/Actions/LayerActions.cs:159
+#: ../Pinta.Core/Actions/LayerActions.cs:323
+msgid "Add to New Folder"
 msgstr ""
 
 #: ../Pinta.Gui.Widgets/Widgets/ToolBoxWidget.cs:204
@@ -320,13 +326,13 @@ msgstr ""
 msgid "Backup"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:979
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1073
 msgid ""
 "Bake this layer's effects and objects into its pixels; they stop being "
 "editable."
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:980
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1074
 msgid "Bake this object into the layer's pixels; it stops being editable."
 msgstr ""
 
@@ -354,15 +360,15 @@ msgstr ""
 msgid "Black and White"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/PropertiesDialogGridBuilder.cs:35
+#: ../Pinta.Gui.Widgets/Widgets/Layers/PropertiesDialogGridBuilder.cs:36
 msgid "Blend Mode"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:924
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1018
 msgid "Blend Mode:"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:181
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:201
 #, csharp-format
 msgid "Blend Mode: {0}"
 msgstr ""
@@ -436,7 +442,7 @@ msgstr ""
 
 #: ../Pinta.Effects/Adjustments/BrightnessContrastEffect.cs:96
 #: ../Pinta.Effects/Effects/GlowEffect.cs:79
-#: ../Pinta.Gui.Widgets/Widgets/ColorWheelWidget.cs:80
+#: ../Pinta.Gui.Widgets/Widgets/ColorWheelWidget.cs:82
 msgid "Brightness"
 msgstr ""
 
@@ -598,12 +604,12 @@ msgstr ""
 msgid "Change outline width."
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:969
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1063
 msgid ""
 "Change this effect's settings; the layer re-renders with the new values."
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:964
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1058
 msgid ""
 "Change this transform's settings; the layer re-renders with the new values."
 msgstr ""
@@ -896,12 +902,12 @@ msgid "Could not check for autosaved documents"
 msgstr ""
 
 #. Translators: {0} is the name of a layer, and {1} is the path to a .ora file.
-#: ../Pinta.Core/ImageFormats/OraFormat.cs:137
+#: ../Pinta.Core/ImageFormats/OraFormat.cs:140
 #, csharp-format
 msgid "Could not import layer \"{0}\" from {1}"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:415
+#: ../Pinta.Core/Actions/LayerActions.cs:484
 #: ../Pinta.Core/Extensions/OtherExtensions.cs:169
 #: ../Pinta.Core/Managers/WorkspaceManager.cs:471
 #: ../Pinta.Core/Managers/WorkspaceManager.cs:505
@@ -996,24 +1002,24 @@ msgstr ""
 msgid "Default canvas size (on application open):"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:989
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1083
 msgid "Delete"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:80
-#: ../Pinta.Core/Actions/LayerActions.cs:670
+#: ../Pinta.Core/Actions/LayerActions.cs:83
+#: ../Pinta.Core/Actions/LayerActions.cs:754
 msgid "Delete Layer"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:365
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:434
 msgid "Delete Layer Mask"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1029
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1123
 msgid "Delete Mask"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:342
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:411
 msgid "Delete Object"
 msgstr ""
 
@@ -1059,6 +1065,10 @@ msgstr ""
 msgid "Difference"
 msgstr ""
 
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1148
+msgid "Dissolve the folder; its layers stay where they are."
+msgstr ""
+
 #: ../Pinta.Effects/Effects/FragmentEffect.cs:128
 #: ../Pinta.Effects/Effects/MotionBlurEffect.cs:150
 msgid "Distance"
@@ -1087,7 +1097,7 @@ msgstr ""
 msgid "Do not switch tool"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:183
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:203
 msgid "Double-click for Layer Properties"
 msgstr ""
 
@@ -1106,15 +1116,15 @@ msgid ""
 "pixels."
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:184
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:204
 msgid "Drag and drop to reorder"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1354
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1557
 msgid "Drag and drop to reorder it on this layer"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1357
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1560
 msgid "Drag and drop to reorder, or onto another layer to move it there"
 msgstr ""
 
@@ -1129,6 +1139,10 @@ msgstr ""
 
 #: ../Pinta.Tools/Tools/TextTool.cs:2882
 msgid "Drag corner to resize the text box"
+msgstr ""
+
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1510
+msgid "Drag layers onto it, or among its layers, to add them"
 msgstr ""
 
 #: ../Pinta.Tools/Tools/MoveSelectedTool.cs:237
@@ -1159,8 +1173,8 @@ msgstr ""
 msgid "Draw only the shape's outline, using the primary color."
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:87
-#: ../Pinta.Core/Actions/LayerActions.cs:657
+#: ../Pinta.Core/Actions/LayerActions.cs:90
+#: ../Pinta.Core/Actions/LayerActions.cs:741
 msgid "Duplicate Layer"
 msgstr ""
 
@@ -1216,7 +1230,7 @@ msgstr ""
 msgid "Effe_cts"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:968
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1062
 msgid "Effect Settings..."
 msgstr ""
 
@@ -1231,7 +1245,7 @@ msgid "Electric"
 msgstr ""
 
 #: ../Pinta.Core/Classes/Re-editable/ObjectRasterizer.cs:149
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:153
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:170
 #: ../Pinta.Tools/Editable/EditEngines/EllipseEditEngine.cs:36
 #: ../Pinta.Tools/Tools/EllipseTool.cs:43
 msgid "Ellipse"
@@ -1262,7 +1276,7 @@ msgstr ""
 msgid "Eraser"
 msgstr ""
 
-#: ../Pinta.Core/ImageFormats/OraFormat.cs:138
+#: ../Pinta.Core/ImageFormats/OraFormat.cs:141
 msgid "Error"
 msgstr ""
 
@@ -1475,7 +1489,7 @@ msgstr ""
 
 #: ../Pinta.Core/Actions/ImageActions.cs:84
 #: ../Pinta.Core/Actions/ImageActions.cs:325
-#: ../Pinta.Core/Actions/LayerActions.cs:107
+#: ../Pinta.Core/Actions/LayerActions.cs:110
 msgid "Flip Horizontal"
 msgstr ""
 
@@ -1501,7 +1515,7 @@ msgstr ""
 
 #: ../Pinta.Core/Actions/ImageActions.cs:90
 #: ../Pinta.Core/Actions/ImageActions.cs:310
-#: ../Pinta.Core/Actions/LayerActions.cs:113
+#: ../Pinta.Core/Actions/LayerActions.cs:116
 msgid "Flip Vertical"
 msgstr ""
 
@@ -1530,6 +1544,12 @@ msgstr ""
 #. Translators: Image dithering matrix named after Robert W. Floyd and Louis Steinberg. Some software may use it and call it Floyd-Steinberg, but it's not the actual Floyd-Steinberg matrix
 #: ../Pinta.Effects/Classes/ErrorDiffusionMatrix.cs:44
 msgid "Floyd-Steinberg Lite"
+msgstr ""
+
+#. Translators: {0} is a number that makes a new layer folder's name unique, e.g. "Folder 2".
+#: ../Pinta.Core/Classes/LayerFolder.cs:38
+#, csharp-format
+msgid "Folder {0}"
 msgstr ""
 
 #: ../Pinta.Core/Managers/WorkspaceManager.cs:352
@@ -1649,16 +1669,20 @@ msgstr ""
 msgid "Hex"
 msgstr ""
 
-#: ../Impasto/Actions/Layers/LayerPropertiesAction.cs:134
 #: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:254
+msgid "Hide Folder"
+msgstr ""
+
+#: ../Impasto/Actions/Layers/LayerPropertiesAction.cs:134
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:281
 msgid "Hide Layer"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:416
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:485
 msgid "Hide Layer Mask"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:487
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:556
 msgid "Hide Object"
 msgstr ""
 
@@ -1716,12 +1740,12 @@ msgstr ""
 msgid "Horizontal red (R)"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:946
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1040
 msgid ""
 "How much of the effect is applied. At 0 the layer looks as it did before."
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:927
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1021
 msgid "How the effect's result is mixed back into the image it was applied to."
 msgstr ""
 
@@ -1786,7 +1810,7 @@ msgid "Image cannot be pasted"
 msgstr ""
 
 #: ../Impasto/Actions/File/OpenDocumentAction.cs:162
-#: ../Pinta.Core/Actions/LayerActions.cs:377
+#: ../Pinta.Core/Actions/LayerActions.cs:446
 msgid "Image files"
 msgstr ""
 
@@ -1863,7 +1887,7 @@ msgstr ""
 msgid "Import"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:447
+#: ../Pinta.Core/Actions/LayerActions.cs:516
 msgid "Import From File"
 msgstr ""
 
@@ -1879,7 +1903,7 @@ msgstr ""
 msgid "Import Settings..."
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:101
+#: ../Pinta.Core/Actions/LayerActions.cs:104
 msgid "Import from File..."
 msgstr ""
 
@@ -2084,7 +2108,7 @@ msgid "Layer"
 msgstr ""
 
 #: ../Pinta.Core/Classes/Re-editable/ObjectRasterizer.cs:699
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:140
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:157
 msgid "Layer Mask"
 msgstr ""
 
@@ -2097,28 +2121,32 @@ msgstr ""
 msgid "Layer Properties"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:137
+#: ../Pinta.Core/Actions/LayerActions.cs:140
 msgid "Layer Properties..."
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1352
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1555
 msgid ""
 "Layer effect: applies to everything below it on this layer, and stays "
 "editable."
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1333
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1509
+msgid "Layer folder: keeps related layers together."
+msgstr ""
+
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1536
 msgid "Layer mask: an alpha channel applied to the whole layer."
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1351
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1554
 msgid ""
 "Layer transform: applies to everything below it on this layer, and stays "
 "editable."
 msgstr ""
 
 #. Translators: {0} is a unique id for new layers, e.g. "Layer 2".
-#: ../Pinta.Core/Classes/DocumentLayers.cs:141
+#: ../Pinta.Core/Classes/DocumentLayers.cs:146
 #, csharp-format
 msgid "Layer {0}"
 msgstr ""
@@ -2297,7 +2325,7 @@ msgid "Line"
 msgstr ""
 
 #: ../Pinta.Core/Classes/Re-editable/ObjectRasterizer.cs:152
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:156
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:173
 #: ../Pinta.Tools/Tools/LineCurveTool.cs:42
 msgid "Line/Curve"
 msgstr ""
@@ -2389,8 +2417,8 @@ msgstr ""
 msgid "Menu Bar"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:94
-#: ../Pinta.Core/Actions/LayerActions.cs:573
+#: ../Pinta.Core/Actions/LayerActions.cs:97
+#: ../Pinta.Core/Actions/LayerActions.cs:657
 msgid "Merge Layer Down"
 msgstr ""
 
@@ -2443,21 +2471,28 @@ msgstr ""
 msgid "Move"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1238
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1420
+msgid "Move Folder"
+msgstr ""
+
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1394
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1415
 msgid "Move Layer"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:131
-#: ../Pinta.Core/Actions/LayerActions.cs:554
+#: ../Pinta.Core/Actions/LayerActions.cs:134
+#: ../Pinta.Core/Actions/LayerActions.cs:631
+#: ../Pinta.Core/Actions/LayerActions.cs:638
 msgid "Move Layer Down"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:125
-#: ../Pinta.Core/Actions/LayerActions.cs:532
+#: ../Pinta.Core/Actions/LayerActions.cs:128
+#: ../Pinta.Core/Actions/LayerActions.cs:596
+#: ../Pinta.Core/Actions/LayerActions.cs:603
 msgid "Move Layer Up"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:581
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:650
 msgid "Move Object to Layer"
 msgstr ""
 
@@ -2717,11 +2752,11 @@ msgstr ""
 msgid "Object"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:457
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:526
 msgid "Object Blend Mode"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:436
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:505
 msgid "Object Opacity"
 msgstr ""
 
@@ -2756,12 +2791,12 @@ msgstr ""
 msgid "Opacity"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:944
-#: ../Pinta.Gui.Widgets/Widgets/Layers/PropertiesDialogGridBuilder.cs:44
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1038
+#: ../Pinta.Gui.Widgets/Widgets/Layers/PropertiesDialogGridBuilder.cs:45
 msgid "Opacity:"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:182
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:202
 #, csharp-format
 msgid "Opacity: {0}%"
 msgstr ""
@@ -2779,7 +2814,7 @@ msgid "Open Image"
 msgstr ""
 
 #: ../Impasto/Actions/File/OpenDocumentAction.cs:124
-#: ../Pinta.Core/Actions/LayerActions.cs:395
+#: ../Pinta.Core/Actions/LayerActions.cs:464
 msgid "Open Image File"
 msgstr ""
 
@@ -2873,7 +2908,7 @@ msgstr ""
 msgid "Paint Bucket"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1018
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1112
 msgid ""
 "Paint on the canvas to reveal the layer; erase to hide it. Right-click the "
 "row again for options."
@@ -3204,7 +3239,7 @@ msgstr ""
 msgid "Print"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:984
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1078
 msgid "Properties..."
 msgstr ""
 
@@ -3309,11 +3344,11 @@ msgstr ""
 msgid "Raster — fuses to layer"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:977
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1071
 msgid "Rasterize"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:144
+#: ../Pinta.Core/Actions/LayerActions.cs:147
 msgid "Rasterize All Objects"
 msgstr ""
 
@@ -3338,7 +3373,7 @@ msgstr ""
 msgid "Re-edit existing text"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1355
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1558
 msgid ""
 "Re-editable object: a live shape or text you can keep editing until you "
 "rasterize it."
@@ -3425,24 +3460,43 @@ msgstr ""
 msgid "Relief"
 msgstr ""
 
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:308
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1147
+msgid "Remove Folder"
+msgstr ""
+
+#: ../Pinta.Core/Actions/LayerActions.cs:165
+#: ../Pinta.Core/Actions/LayerActions.cs:333
+msgid "Remove from Folder"
+msgstr ""
+
 #: ../Pinta.Core/Extensions/Gtk/GtkExtensions.Widget.cs:248
 #: ../Pinta.Tools/Tools/LassoSelectTool.cs:292
 msgid "Remove last point (Backspace)"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1030
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1124
 msgid "Remove this layer's mask; the layer renders unmasked."
+msgstr ""
+
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:296
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1167
+msgid "Rename Folder"
+msgstr ""
+
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1142
+msgid "Rename Folder..."
 msgstr ""
 
 #: ../Impasto/Actions/Layers/LayerPropertiesAction.cs:128
 msgid "Rename Layer"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:837
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:930
 msgid "Rename Layer..."
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:500
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:569
 msgid "Rename Object"
 msgstr ""
 
@@ -3458,7 +3512,7 @@ msgstr ""
 msgid "Rendering Effect"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:523
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:592
 msgid "Reorder Object"
 msgstr ""
 
@@ -3601,19 +3655,23 @@ msgstr ""
 msgid "Right click to move"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1353
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1556
 msgid "Right-click to change its settings, blending and strength"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1335
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1538
 msgid "Right-click to delete the mask"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1356
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1511
+msgid "Right-click to rename or remove the folder"
+msgstr ""
+
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1559
 msgid "Right-click to set blend mode and opacity, or open its properties"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:119
+#: ../Pinta.Core/Actions/LayerActions.cs:122
 msgid "Rotate / Zoom Layer..."
 msgstr ""
 
@@ -3670,7 +3728,7 @@ msgid "Rounded Line Shape"
 msgstr ""
 
 #: ../Pinta.Core/Classes/Re-editable/ObjectRasterizer.cs:150
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:154
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:171
 #: ../Pinta.Tools/Tools/RoundedRectangleTool.cs:43
 msgid "Rounded Rectangle"
 msgstr ""
@@ -3801,7 +3859,7 @@ msgstr ""
 msgid "Select previous control point"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1334
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1537
 msgid "Select this row to paint the mask; paint reveals, erase hides"
 msgstr ""
 
@@ -3864,7 +3922,7 @@ msgid "Settings..."
 msgstr ""
 
 #: ../Pinta.Core/Classes/Re-editable/ObjectRasterizer.cs:153
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:157
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:174
 msgid "Shape"
 msgstr ""
 
@@ -3938,7 +3996,7 @@ msgstr ""
 msgid "Shortcut keys:"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:192
+#: ../Pinta.Core/Actions/LayerActions.cs:207
 #: ../Pinta.Core/HistoryItems/SoloLayerHistoryItem.cs:26
 msgid "Show All Layers"
 msgstr ""
@@ -3947,21 +4005,25 @@ msgstr ""
 msgid "Show Axonometric Grid"
 msgstr ""
 
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:254
+msgid "Show Folder"
+msgstr ""
+
 #: ../Impasto/Dialogs/CanvasGridSettingsDialog.cs:57
 #: ../Pinta.Core/Actions/ViewActions.cs:137
 msgid "Show Grid"
 msgstr ""
 
 #: ../Impasto/Actions/Layers/LayerPropertiesAction.cs:134
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:254
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:281
 msgid "Show Layer"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:416
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:485
 msgid "Show Layer Mask"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:487
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:556
 msgid "Show Object"
 msgstr ""
 
@@ -4081,13 +4143,13 @@ msgstr ""
 msgid "Softness"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:156
+#: ../Pinta.Core/Actions/LayerActions.cs:171
 #: ../Pinta.Core/HistoryItems/SoloLayerHistoryItem.cs:27
 msgid "Solo Layer"
 msgstr ""
 
 #. Translators: {0} is a layer number from 1 to 5, counting up from the bottom layer.
-#: ../Pinta.Core/Actions/LayerActions.cs:179
+#: ../Pinta.Core/Actions/LayerActions.cs:194
 #, csharp-format
 msgid "Solo Layer {0}"
 msgstr ""
@@ -4141,7 +4203,7 @@ msgstr ""
 msgid "Strength"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:944
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1038
 msgid "Strength:"
 msgstr ""
 
@@ -4183,7 +4245,7 @@ msgid "Switch to the Pencil tool, ready to draw with the picked color."
 msgstr ""
 
 #: ../Pinta.Core/Classes/Re-editable/ObjectRasterizer.cs:142
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:147
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:164
 #: ../Pinta.Tools/Tools/TextTool.cs:149
 msgid "Text"
 msgstr ""
@@ -4528,7 +4590,7 @@ msgstr ""
 msgid "Transform Settings"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:963
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:1057
 msgid "Transform Settings..."
 msgstr ""
 
@@ -4598,7 +4660,7 @@ msgid "Transparent"
 msgstr ""
 
 #: ../Pinta.Core/Classes/Re-editable/ObjectRasterizer.cs:151
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:155
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:172
 #: ../Pinta.Tools/Tools/TriangleTool.cs:43
 msgid "Triangle"
 msgstr ""
@@ -4701,7 +4763,7 @@ msgstr ""
 msgid "Unsaved Image {0}"
 msgstr ""
 
-#: ../Pinta.Core/Actions/LayerActions.cs:473
+#: ../Pinta.Core/Actions/LayerActions.cs:542
 #: ../Pinta.Core/Managers/WorkspaceManager.cs:387
 msgid "Unsupported file format"
 msgstr ""
@@ -4778,7 +4840,7 @@ msgstr ""
 msgid "Vignette"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/PropertiesDialogGridBuilder.cs:33
+#: ../Pinta.Gui.Widgets/Widgets/Layers/PropertiesDialogGridBuilder.cs:34
 msgid "Visible"
 msgstr ""
 
@@ -4963,7 +5025,7 @@ msgstr ""
 msgid "draw;drawing;paint;painting;graphics;raster;2d;"
 msgstr ""
 
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:296
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:365
 msgid "every effect and object on this layer"
 msgstr ""
 
@@ -5038,17 +5100,17 @@ msgstr ""
 msgid "{0} and drag: rotate the whole shape."
 msgstr ""
 
-#: ../Pinta.Core/Classes/DocumentLayers.cs:298
+#: ../Pinta.Core/Classes/DocumentLayers.cs:304
 #, csharp-format
 msgid "{0} copy"
 msgstr ""
 
-#: ../Pinta.Core/Classes/DocumentLayers.cs:300
+#: ../Pinta.Core/Classes/DocumentLayers.cs:306
 #, csharp-format
 msgid "{0} copy (1)"
 msgstr ""
 
-#: ../Pinta.Core/Classes/DocumentLayers.cs:301
+#: ../Pinta.Core/Classes/DocumentLayers.cs:307
 #, csharp-format
 msgid "{0} copy ({1})"
 msgstr ""
@@ -5128,7 +5190,7 @@ msgid "…and {0} more"
 msgstr ""
 
 #. Translators: a layer modifier row in the layers dock; it applies to everything below it.
-#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:143
+#: ../Pinta.Gui.Widgets/Widgets/Layers/LayersListViewItemWidget.cs:160
 #, csharp-format
 msgid "▼ {0}"
 msgstr ""

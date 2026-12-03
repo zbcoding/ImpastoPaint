@@ -51,6 +51,12 @@
     <binary>impasto</binary>
   </provides>
   <releases>
+    <release version="0.8.0" date="2026-12-03">
+      <url>https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.8.0</url>
+      <description>
+        <p>Layers can be grouped into collapsible folders in the Layers panel. Opening .ora files from others is safer, and two crashes are fixed.</p>
+      </description>
+    </release>
     <release version="0.7.7" date="2026-11-26">
       <url>https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.7.7</url>
       <description>

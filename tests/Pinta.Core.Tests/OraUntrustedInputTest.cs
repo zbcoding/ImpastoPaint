@@ -62,7 +62,7 @@ internal sealed class OraUntrustedInputTest : DocumentHarness
 	public void ALayerImageThatIsNotAPngIsRefused ()
 	{
 		// Bytes another gdk-pixbuf loader would accept; only the PNG loader may see a layer.
-		string path = SavedAndTampered (("data/layer0.png", Encoding.ASCII.GetBytes ("/* XPM */\nstatic char * x[] = {\"1 1 1 1\",\"a c #FF0000\",\"a\"};\n")));
+		string path = SavedAndTampered (("data/layer0.png", Xpm));
 
 		Assert.Throws<InvalidDataException> (() => Open (path));
 	}
@@ -108,23 +108,115 @@ internal sealed class OraUntrustedInputTest : DocumentHarness
 		Assert.That (data.ShearHorizontal, Is.EqualTo (-89), "Clamped to the declared minimum.");
 	}
 
+	[Test]
+	public void AMaskImageThatIsNotAPngIsRefused ()
+	{
+		Layer (0).CreateMask ();
+		string path = SavedAndTampered (("data/layer0-mask.png", Xpm));
+
+		Assert.Throws<InvalidDataException> (() => Open (path), "Masks reach the image decoder the same way layers do.");
+	}
+
+	[Test]
+	public void MoreEffectNodesThanFitInMemoryAreRefused ()
+	{
+		// Each node can hold a canvas-sized surface: 200 of them at 4000x4000 are 12 GB.
+		Layer (0).Objects.Add (new LayerTransformNode (new LayerTransformData { FlipHorizontal = true }));
+		string nodes = string.Concat (Enumerable.Repeat ("""<transform position="0" />""", 200));
+		string path = SavedAndTampered (
+			Stack (width: 4000, height: 4000, layerCount: 1),
+			("data/impasto-effects.xml", Encoding.UTF8.GetBytes ($"""<impasto-effects version="1"><layer index="0">{nodes}</layer></impasto-effects>""")));
+
+		Assert.Throws<InvalidDataException> (() => Open (path));
+	}
+
+	[Test]
+	public void OutOfRangeShapeValuesAreClampedNotTrusted ()
+	{
+		AddObject (Layer (0), Box (new Cairo.Color (1, 0, 0, 1), new RectangleI (2, 2, 8, 8)), "box");
+		string path = SavedAndEdited ("data/impasto-shapes.xml", root => {
+			XmlElement shape = FirstElement (root, "shape");
+			shape.SetAttribute ("width", "2000000000");
+			shape.SetAttribute ("style", "7");
+			shape.SetAttribute ("cap", "42");
+			shape.SetAttribute ("object-blend", "77");
+			FirstElement (shape, "arrow1").SetAttribute ("angle", "1e300");
+		});
+
+		ShapeObject loaded = Open (path).Layers.UserLayers[0].ShapeObjects.Single ();
+
+		Assert.That (loaded.BrushWidth, Is.EqualTo (10_000), "A stroke this wide would rasterise for minutes.");
+		Assert.That (loaded.FillStyle, Is.EqualTo (3), "Clamped to the last fill style.");
+		Assert.That (loaded.LineCap, Is.EqualTo (Cairo.LineCap.Butt), "An undefined cap falls back to the default.");
+		Assert.That (loaded.BlendMode, Is.EqualTo (BlendMode.Normal), "An undefined blend mode falls back to Normal.");
+		Assert.That (loaded.Arrow1.AngleOffset, Is.EqualTo (360));
+	}
+
+	[Test]
+	public void AHugeFontSizeIsCappedNotTrusted ()
+	{
+		AddObject (Layer (0), Text ("a", new PointI (1, 1)), "text");
+		string path = SavedAndEdited ("data/impasto-text.xml", root => {
+			XmlElement text = FirstElement (root, "text");
+			text.SetAttribute ("font", "Sans 75000");
+			text.SetAttribute ("fill", "9");
+		});
+
+		TextObject loaded = Open (path).Layers.UserLayers[0].TextObjects.Single ();
+
+		Assert.That (loaded.Engine.Font.GetSize (), Is.EqualTo (PangoExtensions.UnitsFromPixels (2000)), "Laying out text this large would exhaust memory.");
+		Assert.That (loaded.FillStyle, Is.EqualTo (3));
+	}
+
+	// An image another gdk-pixbuf loader would accept. The comment puts a 1x1 size where a PNG
+	// header keeps it, so only the signature check can tell this is not a PNG.
+	private static readonly byte[] Xpm = Encoding.Latin1.GetBytes (
+		"/* XPM */\n/*    \0\0\0\u0001\0\0\0\u0001 padding */\nstatic char * x[] = {\"1 1 1 1\",\"a c #FF0000\",\"a\"};\n");
+
 	private static (string Entry, byte[] Content) Stack (int width, int height, int layerCount)
 	{
 		string layers = string.Concat (Enumerable.Repeat ("""<layer src="data/layer0.png" />""", layerCount));
 		return ("stack.xml", Encoding.UTF8.GetBytes ($"""<image w="{width}" h="{height}"><stack>{layers}</stack></image>"""));
 	}
 
-	// Saves the harness document as .ora, then overwrites one entry.
-	private string SavedAndTampered ((string Entry, byte[] Content) replacement)
+	private static XmlElement FirstElement (XmlElement parent, string name)
+		=> parent.GetElementsByTagName (name).OfType<XmlElement> ().First ();
+
+	// Saves the harness document as .ora, then overwrites the given entries.
+	private string SavedAndTampered (params (string Entry, byte[] Content)[] replacements)
+	{
+		string path = Saved ();
+		using ZipArchive archive = ZipFile.Open (path, ZipArchiveMode.Update);
+		foreach ((string entry, byte[] content) in replacements)
+			Replace (archive, entry, content);
+		return path;
+	}
+
+	// Saves the harness document as .ora, then edits one of its XML entries in place.
+	private string SavedAndEdited (string entry, Action<XmlElement> edit)
+	{
+		string path = Saved ();
+		using ZipArchive archive = ZipFile.Open (path, ZipArchiveMode.Update);
+		XmlDocument xml = new ();
+		using (Stream stream = archive.GetEntry (entry)!.Open ())
+			xml.Load (stream);
+		edit (xml.DocumentElement!);
+		Replace (archive, entry, Encoding.UTF8.GetBytes (xml.OuterXml));
+		return path;
+	}
+
+	private string Saved ()
 	{
 		string path = Path.Combine (directory, "tampered.ora");
 		Format.Exporter!.Export (Document, Gio.FileHelper.NewForPath (path), PintaCore.Chrome.MainWindow);
-
-		using ZipArchive archive = ZipFile.Open (path, ZipArchiveMode.Update);
-		archive.GetEntry (replacement.Entry)?.Delete ();
-		using Stream stream = archive.CreateEntry (replacement.Entry).Open ();
-		stream.Write (replacement.Content);
 		return path;
+	}
+
+	private static void Replace (ZipArchive archive, string entry, byte[] content)
+	{
+		archive.GetEntry (entry)?.Delete ();
+		using Stream stream = archive.CreateEntry (entry).Open ();
+		stream.Write (content);
 	}
 
 	private static Document Open (string path)

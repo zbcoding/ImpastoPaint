@@ -51,24 +51,46 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 	// build cannot read. Independent of the OpenRaster spec version written into stack.xml.
 	private const string IMPASTO_FORMAT_VERSION = "1";
 
+	// --- Untrusted input --------------------------------------------------------------------
+	// .ora files are shared between people, so everything read from one is treated as hostile:
+	// XML may not declare a DTD (no entity expansion, no external references), every entry is
+	// read only up to a size cap, layer images must really be PNGs of a size Impasto can hold, the
+	// layers together must fit in memory, and every number is range-checked before use. Nothing
+	// in a file names code to run: effects are looked up among the ones this build registers.
+
+	// Far beyond any real stack or sidecar (a shape point is ~50 characters), small enough that
+	// parsing one cannot exhaust memory.
+	private const long MaxXmlCharacters = 16L << 20;
+
+	// Positions and lengths in a file are canvas pixels; nothing legitimate is anywhere near this.
+	private const int MaxCoordinate = 1_000_000;
+
+	// Generous ceilings for values the tools' own controls bound far lower.
+	private const int MaxStrokeWidth = 10_000;
+	private const int MaxFillStyle = 3; // outline, fill, outline + fill, background
+	private const int MaxFontSize = 2000; // the text tool's font size control stops here
+
 	public Document Import (Gio.File file)
 	{
 		using GioStream stream = new (file.Read (cancellable: null));
 		using ZipArchive zipfile = new (stream);
 
-		XmlDocument stackXml = new ();
-
 		ZipArchiveEntry stackXmlEntry = zipfile.GetEntry ("stack.xml") ?? throw new XmlException ("No 'stack.xml' found in OpenRaster file");
-		stackXml.Load (stackXmlEntry.Open ());
+		XmlDocument stackXml = LoadXml (stackXmlEntry);
 
-		// NRT - This makes a lot of assumptions that the file will be perfectly
-		// valid that we need to guard against.
-		XmlElement imageElement = stackXml.DocumentElement!;
+		XmlElement imageElement = stackXml.DocumentElement ?? throw new XmlException ("Empty 'stack.xml' in OpenRaster file");
+		Size imageSize = ReadImageSize (imageElement);
 
-		Size imageSize = new (
-			Width: int.Parse (imageElement.GetAttribute ("w")),
-			Height: int.Parse (imageElement.GetAttribute ("h"))
-		);
+		XmlElement stackElement = stackXml.GetElementsByTagName ("stack").OfType<XmlElement> ().FirstOrDefault ()
+			?? throw new XmlException ("No layer stack found in OpenRaster file");
+		XmlNodeList layerElements = stackElement.GetElementsByTagName ("layer");
+
+		if (layerElements.Count == 0)
+			throw new XmlException ("No layers found in OpenRaster file");
+
+		int maskCount = zipfile.Entries.Count (entry => entry.FullName.EndsWith ("-mask.png") || entry.FullName.EndsWith ("-mask-hidden.png"));
+		long surfaceCount = layerElements.Count + Math.Min (maskCount, layerElements.Count);
+		EnsureSurfacesFit (imageSize, surfaceCount);
 
 		Document newDocument = new (
 			PintaCore.Actions,
@@ -77,12 +99,6 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 			imageSize,
 			file,
 			"ora");
-
-		XmlElement stackElement = (XmlElement) stackXml.GetElementsByTagName ("stack")[0]!;
-		XmlNodeList layerElements = stackElement.GetElementsByTagName ("layer");
-
-		if (layerElements.Count == 0)
-			throw new XmlException ("No layers found in OpenRaster file");
 
 		// A nested <stack> is a layer folder. Folders do not nest, so a layer deep inside nested
 		// stacks (written by another application) goes in the folder of its outermost one.
@@ -93,30 +109,15 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 			XmlElement layerElement = (XmlElement) layerElements[i]!;
 
 			PointI position = new (
-				X: int.Parse (GetAttribute (layerElement, "x", "0")),
-				Y: int.Parse (GetAttribute (layerElement, "y", "0"))
+				X: ReadInt (layerElement, "x", 0, -MaxCoordinate, MaxCoordinate),
+				Y: ReadInt (layerElement, "y", 0, -MaxCoordinate, MaxCoordinate)
 			);
 
 			string name = GetAttribute (layerElement, "name", $"Layer {i}");
 
 			try {
-				// Write the file to a temporary file first
-				// Fixes a bug when running on .Net
 				ZipArchiveEntry? zf = zipfile.GetEntry (layerElement.GetAttribute ("src")) ?? throw new XmlException ("Missing layer in OpenRaster file");
-				using Stream s = zf.Open ();
-				string tmp_file = System.IO.Path.GetTempFileName ();
-
-				using (Stream stream_out = File.Open (tmp_file, FileMode.OpenOrCreate)) {
-					byte[] buffer = new byte[2048];
-					while (true) {
-						int len = s.Read (buffer, 0, buffer.Length);
-
-						if (len > 0)
-							stream_out.Write (buffer, 0, len);
-						else
-							break;
-					}
-				}
+				using Pixbuf pb = LoadPng (zf);
 
 				UserLayer layer = newDocument.Layers.CreateLayer (name);
 				layer.Folder = ReadFolder (layerElement, stackElement, folders);
@@ -127,17 +128,14 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 					layer.Hidden = true;
 				}
 
-				layer.Opacity = double.Parse (GetAttribute (layerElement, "opacity", "1"), GetFormat ());
+				layer.Opacity = ReadDouble (layerElement, "opacity", 1, 0, 1);
 				layer.BlendMode = StandardToBlendMode (GetAttribute (layerElement, "composite-op", "svg:src-over"));
 
-				using Pixbuf pb = Pixbuf.NewFromFile (tmp_file)!; // NRT: only nullable when an error is thrown
 				using Context g = new (layer.Surface);
 				g.DrawPixbuf (pb, (PointD) position);
-
-				try {
-					File.Delete (tmp_file);
-				} catch { }
-			} catch {
+			} catch (Exception e) when (e is not InvalidDataException) {
+				// A layer that merely fails to decode is skipped; a file that breaks the limits above
+				// (InvalidDataException) is refused outright instead of opening half-loaded.
 				// Translators: {0} is the name of a layer, and {1} is the path to a .ora file.
 				string details = Translations.GetString ("Could not import layer \"{0}\" from {1}", name, zipfile);
 				PintaCore.Chrome.ShowMessageDialog (PintaCore.Chrome.MainWindow, Translations.GetString ("Error"), details);
@@ -151,12 +149,123 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 
 		LoadTextEntry (zipfile, newDocument, positions);
 		LoadShapeEntry (zipfile, newDocument, positions);
-		LoadEffectEntry (zipfile, newDocument, positions);
+		LoadEffectEntry (zipfile, newDocument, positions, surfaceCount);
 		ApplySavedOrder (newDocument, positions);
 
 		LoadMaskEntries (zipfile, newDocument);
 
 		return newDocument;
+	}
+
+	/// <summary>Parses an XML entry with no DTD, no external resolution and a size cap.</summary>
+	private static XmlDocument LoadXml (ZipArchiveEntry entry)
+	{
+		XmlReaderSettings settings = new () {
+			DtdProcessing = DtdProcessing.Prohibit,
+			XmlResolver = null,
+			MaxCharactersInDocument = MaxXmlCharacters,
+		};
+
+		using Stream stream = entry.Open ();
+		using XmlReader reader = XmlReader.Create (stream, settings);
+		XmlDocument xml = new () { XmlResolver = null };
+		xml.Load (reader);
+		return xml;
+	}
+
+	private static Size ReadImageSize (XmlElement imageElement)
+	{
+		if (!int.TryParse (imageElement.GetAttribute ("w"), NumberStyles.None, CultureInfo.InvariantCulture, out int width)
+			|| !int.TryParse (imageElement.GetAttribute ("h"), NumberStyles.None, CultureInfo.InvariantCulture, out int height))
+			throw new InvalidDataException ("Missing or invalid image size in OpenRaster file");
+
+		Size size = new (width, height);
+		if (!CairoExtensions.IsSupportedImageSize (size))
+			// Translators: {0} and {1} are the width and height of an image in pixels.
+			throw new InvalidDataException (Translations.GetString ("A {0} x {1} pixel image is too large to open", width, height));
+
+		return size;
+	}
+
+	// Every layer, layer mask and effect node holds a full-canvas surface, so a tiny file listing
+	// thousands of them would otherwise allocate without bound. Same cap as Photoshop documents.
+	private static void EnsureSurfacesFit (Size imageSize, long surfaceCount)
+	{
+		long surfaceBytes = surfaceCount * imageSize.Width * imageSize.Height * ColorBgra.SizeOf;
+		if (surfaceBytes > PsdFormat.MaxLayerSurfaceBytes)
+			throw new InvalidDataException ($"Too many layers, masks or effects ({surfaceCount}) for a {imageSize.Width}x{imageSize.Height} image");
+	}
+
+	private static readonly byte[] png_signature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+
+	/// <summary>
+	/// Decodes a layer or mask image. It must be a PNG: gdk-pixbuf would otherwise pick whichever of
+	/// its loaders the bytes match, exposing every one of them to the file. Its size is read from
+	/// the PNG header and checked before anything is decoded, and the entry is copied out only up
+	/// to the largest image that size allows.
+	/// </summary>
+	private static Pixbuf LoadPng (ZipArchiveEntry entry)
+	{
+		string path = System.IO.Path.GetTempFileName ();
+		try {
+			using (Stream input = entry.Open ())
+			using (Stream output = File.Create (path))
+				CopyCapped (input, output, CairoExtensions.MaxImageBytes);
+
+			Span<byte> header = stackalloc byte[24];
+			using (Stream png = File.OpenRead (path))
+				if (png.ReadAtLeast (header, header.Length, throwOnEndOfStream: false) < header.Length || !header[..8].SequenceEqual (png_signature))
+					throw new InvalidDataException ($"'{entry.FullName}' is not a PNG image");
+
+			// IHDR is always the first chunk: width and height are big-endian at bytes 16 and 20.
+			long width = System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian (header[16..]);
+			long height = System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian (header[20..]);
+			if (width > CairoExtensions.MaxImageDimension || height > CairoExtensions.MaxImageDimension
+				|| !CairoExtensions.IsSupportedImageSize (new Size ((int) width, (int) height)))
+				throw new InvalidDataException ($"'{entry.FullName}' is too large ({width}x{height})");
+
+			return Pixbuf.NewFromFile (path)!; // NRT: only nullable when an error is thrown
+		} finally {
+			try { File.Delete (path); } catch { }
+		}
+	}
+
+	private static void CopyCapped (Stream input, Stream output, long maxBytes)
+	{
+		byte[] buffer = new byte[81920];
+		long total = 0;
+		int read;
+		while ((read = input.Read (buffer, 0, buffer.Length)) > 0) {
+			total += read;
+			if (total > maxBytes)
+				throw new InvalidDataException ("An entry in the OpenRaster file is too large");
+			output.Write (buffer, 0, read);
+		}
+	}
+
+	/// <summary>An integer attribute clamped to [min, max]; the default when absent or malformed.</summary>
+	private static int ReadInt (XmlElement element, string attribute, int defaultValue, int min, int max)
+		=> int.TryParse (element.GetAttribute (attribute), NumberStyles.Integer, CultureInfo.InvariantCulture, out int value)
+			? Math.Clamp (value, min, max)
+			: defaultValue;
+
+	/// <summary>A finite number clamped to [min, max]; the default when absent, malformed, NaN or infinite.</summary>
+	private static double ReadDouble (XmlElement element, string attribute, double defaultValue, double min, double max)
+		=> double.TryParse (element.GetAttribute (attribute), NumberStyles.Float, GetFormat (), out double value) && double.IsFinite (value)
+			? Math.Clamp (value, min, max)
+			: defaultValue;
+
+	private static double ReadCoordinate (XmlElement element, string attribute, double defaultValue = 0)
+		=> ReadDouble (element, attribute, defaultValue, -MaxCoordinate, MaxCoordinate);
+
+	/// <summary>An enum stored as its number; the default when absent, malformed or not a defined value.</summary>
+	private static T ReadEnum<T> (XmlElement element, string attribute, T defaultValue) where T : struct, Enum
+	{
+		if (!int.TryParse (element.GetAttribute (attribute), NumberStyles.Integer, CultureInfo.InvariantCulture, out int number))
+			return defaultValue;
+
+		T value = (T) Enum.ToObject (typeof (T), number);
+		return Enum.IsDefined (value) ? value : defaultValue;
 	}
 
 	private static CultureInfo GetFormat ()
@@ -630,18 +739,13 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 				continue;
 
 			UserLayer layer = document.Layers.UserLayers[i];
+			using Pixbuf pb = LoadPng (entry);
+
 			LayerMask mask = layer.CreateMask ();
 			mask.Hidden = hidden;
 
-			string temporaryFile = System.IO.Path.GetTempFileName ();
-			using (Stream input = entry.Open ())
-			using (Stream output = File.Open (temporaryFile, FileMode.Create, FileAccess.Write))
-				input.CopyTo (output);
-
-			using Pixbuf pb = Pixbuf.NewFromFile (temporaryFile)!;
 			using Context g = new (mask.Surface);
 			g.DrawPixbuf (pb, PointD.Zero);
-			try { File.Delete (temporaryFile); } catch { }
 
 			// The mask changes the layer's rendered result (it applies last), so re-render.
 			ObjectOpacity.RefreshLayerNoInvalidate (PintaCore.Chrome, layer);
@@ -679,15 +783,15 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 		manifestStream.Write (manifestXml, 0, manifestXml.Length);
 	}
 
-	private static void LoadEffectEntry (ZipArchive zipfile, Document document, Dictionary<ILayerObject, int> positions)
+	private static void LoadEffectEntry (ZipArchive zipfile, Document document, Dictionary<ILayerObject, int> positions, long otherSurfaces)
 	{
 		ZipArchiveEntry? entry = zipfile.GetEntry (EFFECT_ENTRY_PATH);
 		if (entry is null)
 			return;
 
-		XmlDocument xml = new ();
-		xml.Load (entry.Open ());
+		XmlDocument xml = LoadXml (entry);
 		XmlElement root = xml.DocumentElement!;
+		EnsureSurfacesFit (document.ImageSize, otherSurfaces + root.GetElementsByTagName ("effect").Count + root.GetElementsByTagName ("transform").Count);
 
 		foreach (XmlElement layerElement in root.GetElementsByTagName ("layer")) {
 			if (!int.TryParse (GetAttribute (layerElement, "index", "-1"), out int index)
@@ -822,8 +926,8 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 	{
 		obj.Name = Layer.ClampName (GetAttribute (element, "name", ""));
 		obj.Hidden = GetAttribute (element, "hidden", "0") == "1";
-		obj.Opacity = double.Parse (GetAttribute (element, "object-opacity", "1"), GetFormat ());
-		obj.BlendMode = (BlendMode) int.Parse (GetAttribute (element, "object-blend", "0"));
+		obj.Opacity = ReadDouble (element, "object-opacity", 1, 0, 1);
+		obj.BlendMode = ReadEnum (element, "object-blend", BlendMode.Normal);
 	}
 
 	private static void WriteShapeObject (XmlTextWriter writer, ShapeObject shape, int position)
@@ -903,8 +1007,7 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 		if (entry is null)
 			return;
 
-		XmlDocument xml = new ();
-		xml.Load (entry.Open ());
+		XmlDocument xml = LoadXml (entry);
 		XmlElement root = xml.DocumentElement!;
 		foreach (XmlElement layerElement in root.GetElementsByTagName ("layer")) {
 			if (!int.TryParse (GetAttribute (layerElement, "index", "-1"), out int index) || index < 0 || index >= document.Layers.UserLayers.Count)
@@ -930,25 +1033,25 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 	{
 		try {
 			ShapeObject shape = new () {
-				ShapeType = (ShapeObjectType) int.Parse (GetAttribute (element, "type", "0")),
+				ShapeType = ReadEnum (element, "type", default (ShapeObjectType)),
 				AntiAliasing = GetAttribute (element, "antialias", "1") == "1",
 				Closed = GetAttribute (element, "closed", "0") == "1",
 				OutlineColor = Color.FromHex (GetAttribute (element, "outline", "#000000ff")) ?? Color.Black,
 				FillColor = Color.FromHex (GetAttribute (element, "fill", "#ffffffff")) ?? Color.White,
-				BrushWidth = int.Parse (GetAttribute (element, "width", "2")),
-				LineCap = (LineCap) int.Parse (GetAttribute (element, "cap", "0")),
+				BrushWidth = ReadInt (element, "width", 2, 0, MaxStrokeWidth),
+				LineCap = ReadEnum (element, "cap", LineCap.Butt),
 				DashPattern = GetAttribute (element, "dash", "-"),
-				DashSpacing = int.Parse (GetAttribute (element, "spacing", "1")),
-				FillStyle = int.Parse (GetAttribute (element, "style", "0")),
-				RoundedRadius = double.Parse (GetAttribute (element, "radius", "0"), GetFormat ()),
-				TriangleType = int.Parse (GetAttribute (element, "triangle", "0")),
+				DashSpacing = ReadInt (element, "spacing", 1, 0, MaxStrokeWidth),
+				FillStyle = ReadInt (element, "style", 0, 0, MaxFillStyle),
+				RoundedRadius = ReadDouble (element, "radius", 0, 0, MaxCoordinate),
+				TriangleType = ReadInt (element, "triangle", 0, 0, 1),
 				IsPartialEllipse = GetAttribute (element, "partial", "0") == "1",
-				PartialEllipseCenter = new PointD (double.Parse (GetAttribute (element, "partial-cx", "0"), GetFormat ()), double.Parse (GetAttribute (element, "partial-cy", "0"), GetFormat ())),
-				PartialEllipseRadiusX = double.Parse (GetAttribute (element, "partial-rx", "0"), GetFormat ()),
-				PartialEllipseRadiusY = double.Parse (GetAttribute (element, "partial-ry", "0"), GetFormat ()),
+				PartialEllipseCenter = new PointD (ReadCoordinate (element, "partial-cx"), ReadCoordinate (element, "partial-cy")),
+				PartialEllipseRadiusX = ReadDouble (element, "partial-rx", 0, 0, MaxCoordinate),
+				PartialEllipseRadiusY = ReadDouble (element, "partial-ry", 0, 0, MaxCoordinate),
 				// Files saved before this attribute existed have unrotated frames; the default keeps
 				// them loading exactly as they always did.
-				PartialEllipseRotation = double.Parse (GetAttribute (element, "partial-rot", "0"), GetFormat ()),
+				PartialEllipseRotation = ReadCoordinate (element, "partial-rot"),
 			};
 
 			ReadObjectCommon (element, shape);
@@ -957,8 +1060,8 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 			ReadArrow (element, "arrow2", shape.Arrow2);
 			foreach (XmlElement pointElement in element.GetElementsByTagName ("point"))
 				shape.ControlPoints.Add (new ShapeControlPoint {
-					Position = new PointD (double.Parse (GetAttribute (pointElement, "x", "0"), GetFormat ()), double.Parse (GetAttribute (pointElement, "y", "0"), GetFormat ())),
-					Tension = double.Parse (GetAttribute (pointElement, "tension", "0"), GetFormat ()),
+					Position = new PointD (ReadCoordinate (pointElement, "x"), ReadCoordinate (pointElement, "y")),
+					Tension = ReadCoordinate (pointElement, "tension"),
 				});
 
 			shape.Clip = ReadClip (element);
@@ -981,8 +1084,8 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 			List<IntPoint> polygon = [];
 			foreach (XmlElement ptElement in polyElement.GetElementsByTagName ("pt"))
 				polygon.Add (new IntPoint (
-					long.Parse (GetAttribute (ptElement, "x", "0")),
-					long.Parse (GetAttribute (ptElement, "y", "0"))));
+					ReadInt (ptElement, "x", 0, -MaxCoordinate, MaxCoordinate),
+					ReadInt (ptElement, "y", 0, -MaxCoordinate, MaxCoordinate)));
 			polygons.Add (polygon);
 		}
 
@@ -1000,9 +1103,9 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 
 		XmlElement element = (XmlElement) nodes[0]!;
 		arrow.Show = GetAttribute (element, "show", "0") == "1";
-		arrow.Size = double.Parse (GetAttribute (element, "size", "10"), GetFormat ());
-		arrow.AngleOffset = double.Parse (GetAttribute (element, "angle", "15"), GetFormat ());
-		arrow.LengthOffset = double.Parse (GetAttribute (element, "length", "10"), GetFormat ());
+		arrow.Size = ReadDouble (element, "size", 10, 0, MaxCoordinate);
+		arrow.AngleOffset = ReadDouble (element, "angle", 15, -360, 360);
+		arrow.LengthOffset = ReadCoordinate (element, "length", 10);
 	}
 
 	private static void WriteTextObject (XmlTextWriter writer, TextObject obj)
@@ -1035,8 +1138,7 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 		if (entry is null)
 			return;
 
-		XmlDocument xml = new ();
-		xml.Load (entry.Open ());
+		XmlDocument xml = LoadXml (entry);
 
 		XmlElement root = xml.DocumentElement!;
 
@@ -1085,27 +1187,30 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 
 			TextEngine engine = new (lines) {
 				Origin = new PointI (
-					int.Parse (GetAttribute (element, "origin-x", "0")),
-					int.Parse (GetAttribute (element, "origin-y", "0"))),
+					ReadInt (element, "origin-x", 0, -MaxCoordinate, MaxCoordinate),
+					ReadInt (element, "origin-y", 0, -MaxCoordinate, MaxCoordinate)),
 				PrimaryColor = Color.FromHex (GetAttribute (element, "color", "#000000ff")) ?? Color.Black,
 				SecondaryColor = Color.FromHex (GetAttribute (element, "color2", "#ffffffff")) ?? Color.White,
 			};
 
-			engine.SetFont (Pango.FontDescription.FromString (fontName), alignment, underline);
-			engine.WrapWidth = int.Parse (GetAttribute (element, "wrap-width", "0"));
+			Pango.FontDescription font = Pango.FontDescription.FromString (fontName);
+			if (PangoExtensions.UnitsToPixels (font.GetSize ()) > MaxFontSize)
+				font.SetSize (PangoExtensions.UnitsFromPixels (MaxFontSize));
+			engine.SetFont (font, alignment, underline);
+			engine.WrapWidth = ReadInt (element, "wrap-width", 0, 0, MaxCoordinate);
 
 			RectangleI bounds = new (
-				int.Parse (GetAttribute (element, "bounds-x", "0")),
-				int.Parse (GetAttribute (element, "bounds-y", "0")),
-				int.Parse (GetAttribute (element, "bounds-w", "0")),
-				int.Parse (GetAttribute (element, "bounds-h", "0")));
+				ReadInt (element, "bounds-x", 0, -MaxCoordinate, MaxCoordinate),
+				ReadInt (element, "bounds-y", 0, -MaxCoordinate, MaxCoordinate),
+				ReadInt (element, "bounds-w", 0, 0, MaxCoordinate),
+				ReadInt (element, "bounds-h", 0, 0, MaxCoordinate));
 
 			TextObject obj = new (engine) {
 				TextBounds = bounds,
 				PreviousTextBounds = bounds,
-				FillStyle = int.Parse (GetAttribute (element, "fill", "0")),
-				OutlineWidth = int.Parse (GetAttribute (element, "outline", "2")),
-				LineJoin = (Cairo.LineJoin) int.Parse (GetAttribute (element, "join", "0")),
+				FillStyle = ReadInt (element, "fill", 0, 0, MaxFillStyle),
+				OutlineWidth = ReadInt (element, "outline", 2, 0, MaxStrokeWidth),
+				LineJoin = ReadEnum (element, "join", Cairo.LineJoin.Miter),
 			};
 
 			ReadObjectCommon (element, obj);

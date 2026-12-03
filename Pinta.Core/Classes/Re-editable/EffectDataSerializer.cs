@@ -196,6 +196,9 @@ public static class EffectDataSerializer
 	/// <summary>
 	/// Applies saved property text to <paramref name="data"/>. Unknown names and values that no
 	/// longer parse are ignored, so an effect that gained, lost or retyped a property still loads.
+	/// The text comes from files people share, so a value the effect's own dialog could not produce
+	/// — NaN or infinite, outside its declared minimum/maximum, an undefined enum member — is
+	/// clamped or dropped rather than handed to the effect.
 	/// </summary>
 	public static void ApplyText (EffectData? data, IReadOnlyDictionary<string, string> values)
 	{
@@ -210,11 +213,29 @@ public static class EffectDataSerializer
 				continue;
 
 			try {
-				property.SetValue (data, converter.Read (text));
+				if (Sanitize (property, converter.Read (text)) is { } value)
+					property.SetValue (data, value);
 			} catch (Exception) {
 				// Same reasoning as ToText: one bad value must not cost the whole node.
 			}
 		}
+	}
+
+	// The value clamped into the property's declared range, or null when it must be dropped.
+	private static object? Sanitize (PropertyInfo property, object value)
+	{
+		int? min = property.GetCustomAttribute<MinimumValueAttribute> ()?.Value;
+		int? max = property.GetCustomAttribute<MaximumValueAttribute> ()?.Value;
+
+		return value switch {
+			double d when !double.IsFinite (d) => null,
+			float f when !float.IsFinite (f) => null,
+			double d => Math.Clamp (d, min ?? double.MinValue, max ?? double.MaxValue),
+			float f => Math.Clamp (f, min ?? float.MinValue, max ?? float.MaxValue),
+			int i => Math.Clamp (i, min ?? int.MinValue, max ?? int.MaxValue),
+			Enum e when !Enum.IsDefined (e.GetType (), e) => null,
+			_ => value,
+		};
 	}
 
 	private static IEnumerable<PropertyInfo> Properties (Type dataType)

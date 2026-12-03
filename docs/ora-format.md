@@ -137,6 +137,25 @@ not read it yet.
 - **Round-tripping through another editor drops the objects, nodes and masks**, since it will
   not rewrite the Impasto entries. Rasterize before handing a file off if that matters.
 
+## Opening files from others
+
+`.ora` files get shared, so the reader treats every file as hostile:
+
+- XML entries may not declare a DTD (no entity expansion, no external references) and are
+  capped at 16M characters.
+- Layer and mask images must be PNGs (checked by signature, so no other image decoder ever
+  sees them), with a header size Impasto can hold, read only up to that size.
+- Canvas size must be one Impasto can create, and layers, masks and effect nodes together
+  must fit the same memory budget Photoshop documents get.
+- Numbers are range-checked: a malformed, NaN or out-of-range value falls back to its default
+  or is clamped. Effect settings are held to the minimum and maximum the effect declares.
+- Names are cut to 255 characters.
+- Nothing in a file names code to run: an effect is looked up among the ones this build
+  registers, and an unknown one stays inert.
+
+A file that breaks a size or memory limit is refused with an error; a single bad value just
+loads as its default.
+
 ## Adding to the format
 
 Bump an entry's `version` attribute only when old Impasto builds would misread a new file.
@@ -146,3 +165,6 @@ missing it, or an older build ignoring it, both keep working.
 
 Every new attribute needs its write, its read and its default. A value written but not read
 back is silently lost on reopen, and the round trip is the only thing that catches it.
+
+A new value read from a file needs a range too: read it through `ReadInt`, `ReadDouble` or
+`ReadEnum`, never a bare `Parse`.

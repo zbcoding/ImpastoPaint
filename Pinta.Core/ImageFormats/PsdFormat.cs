@@ -29,7 +29,7 @@ public sealed class PsdFormat : IImageImporter
 	// Every layer, and every layer mask, is a full-canvas surface whatever its channels hold, so
 	// a few-KB file could list thousands of them. The cap fits one masked layer at the largest
 	// canvas, or about 500 layers at 2000x2000.
-	private const long MaxLayerSurfaceBytes = 8L << 30;
+	internal const long MaxLayerSurfaceBytes = 8L << 30;
 
 	private const short TransparencyChannel = -1;
 	private const short UserMaskChannel = -2;

@@ -20,6 +20,19 @@ Changes for the next release go here.
   Up/Down steps a layer out of or into a folder at its edge. Folders are saved in `.ora` files
   and read from other applications' ORA layer groups.
 
+### Security
+
+- Opening an `.ora` file from someone else is safer. The reader refuses files that declare XML
+  entities, layer or mask images that are not PNGs or are too large, canvases Impasto cannot
+  hold, and more layers, masks and effects than fit in memory. Out-of-range values (opacity,
+  sizes, positions, enum values, effect settings) load clamped or as their defaults instead of
+  reaching the renderer.
+
+### Fixed
+
+- The app could crash with a stack overflow when the Layers panel opened a layer's rows of
+  shapes, text or effects, for example right after the first object was added to a layer.
+
 ## Impasto - [0.7.7](https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.7.7) - 2026-11-26
 
 ### Fixed

@@ -321,8 +321,13 @@ public sealed partial class LayersListViewItem
 			LayerFolderProperties.Of (Folder),
 			after);
 
+		// Applied before the push: the push is what refreshes the panel's rows, so a change made
+		// after it (a rename, the faded look of a hidden folder's layers) would not show until the
+		// next rebuild.
+		Folder.Name = after.Name;
+		Folder.Hidden = after.Hidden;
 		document.History.PushNewItem (historyItem);
-		historyItem.Redo ();
+		document.Workspace.Invalidate ();
 	}
 
 	/// <summary>

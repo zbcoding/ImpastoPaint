@@ -164,6 +164,26 @@ internal sealed class LayerFolderTest : DocumentHarness
 		}
 	}
 
+	// The Layers panel redraws its rows when a history step is added, so the folder must already
+	// carry its new name (and visibility) by then, or the panel keeps showing the old one.
+	[Test]
+	public void AFolderChangeIsAppliedBeforeThePanelHearsOfIt ()
+	{
+		(_, _, _, _, LayerFolder folder) = SceneWithFolder ();
+		LayersListViewItem folderRow = LayersListViewItem.NewFolderRow (Document, folder);
+		LayerFolderProperties? seen = null;
+		Document.History.HistoryItemAdded += (_, _) => seen = LayerFolderProperties.Of (folder);
+
+		folderRow.RenameFolder ("Sky");
+		Assert.That (seen, Is.EqualTo (new LayerFolderProperties ("Sky", false)));
+
+		folderRow.HandleVisibilityToggled (false);
+		Assert.That (seen, Is.EqualTo (new LayerFolderProperties ("Sky", true)));
+
+		Document.History.Undo ();
+		Assert.That (LayerFolderProperties.Of (folder), Is.EqualTo (new LayerFolderProperties ("Sky", false)));
+	}
+
 	[Test]
 	public void AFolderRowTakesLayersButNotItsOwnFolder ()
 	{

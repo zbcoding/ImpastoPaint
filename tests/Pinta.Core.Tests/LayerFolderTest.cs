@@ -184,6 +184,23 @@ internal sealed class LayerFolderTest : DocumentHarness
 		Assert.That (LayerFolderProperties.Of (folder), Is.EqualTo (new LayerFolderProperties ("Sky", false)));
 	}
 
+	// Names from any source — a file written elsewhere included — are capped, so a huge name
+	// cannot blow up the panel rows or the saved stack. The cut counts characters the way the
+	// name fields do and never leaves half of a two-unit character behind.
+	[Test]
+	public void LongLayerAndFolderNamesAreCutAtTheLimitWithoutSplittingACharacter ()
+	{
+		string tooLong = new string ('a', Pinta.Core.Layer.MaxNameLength - 1) + "😀😀";
+		string expected = new string ('a', Pinta.Core.Layer.MaxNameLength - 1) + "😀";
+
+		Layer (0).Name = tooLong;
+		LayerFolder folder = new (tooLong);
+
+		Assert.That (Layer (0).Name, Is.EqualTo (expected));
+		Assert.That (folder.Name, Is.EqualTo (expected));
+		Assert.That (Pinta.Core.Layer.ClampName ("short"), Is.EqualTo ("short"));
+	}
+
 	[Test]
 	public void AFolderRowTakesLayersButNotItsOwnFolder ()
 	{

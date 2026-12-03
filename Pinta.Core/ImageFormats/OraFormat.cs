@@ -820,7 +820,7 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 
 	private static void ReadObjectCommon (XmlElement element, ILayerObject obj)
 	{
-		obj.Name = GetAttribute (element, "name", "");
+		obj.Name = Layer.ClampName (GetAttribute (element, "name", ""));
 		obj.Hidden = GetAttribute (element, "hidden", "0") == "1";
 		obj.Opacity = double.Parse (GetAttribute (element, "object-opacity", "1"), GetFormat ());
 		obj.BlendMode = (BlendMode) int.Parse (GetAttribute (element, "object-blend", "0"));

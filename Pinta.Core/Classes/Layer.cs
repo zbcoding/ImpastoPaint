@@ -77,7 +77,32 @@ public class Layer : ObservableObject
 
 	public string Name {
 		get => name;
-		set { if (name != value) SetValue (NameProperty, ref name, value); }
+		set { value = ClampName (value); if (name != value) SetValue (NameProperty, ref name, value); }
+	}
+
+	/// <summary>
+	/// Longest layer, folder or object name, in characters. Name fields stop at it, and a longer
+	/// name from a file is cut to it.
+	/// </summary>
+	public const int MaxNameLength = 255;
+
+	/// <summary>
+	/// <paramref name="name"/> cut to <see cref="MaxNameLength"/> characters (code points, as a
+	/// text field counts them), never splitting one.
+	/// </summary>
+	public static string ClampName (string name)
+	{
+		if (name.Length <= MaxNameLength)
+			return name;
+
+		int characters = 0;
+		int end = 0;
+		foreach (System.Text.Rune rune in name.EnumerateRunes ()) {
+			if (characters++ == MaxNameLength)
+				break;
+			end += rune.Utf16SequenceLength;
+		}
+		return name[..end];
 	}
 
 	public BlendMode BlendMode {

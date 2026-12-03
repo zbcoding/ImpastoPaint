@@ -1161,6 +1161,7 @@ public sealed partial class LayersListViewItemWidget
 		Gtk.Entry entry = Gtk.Entry.New ();
 		entry.SetText (row.Folder.Name);
 		entry.ActivatesDefault = true;
+		entry.SetMaxLength (Layer.MaxNameLength);
 
 		Gtk.Dialog dialog = Gtk.Dialog.New ();
 		dialog.Title = Translations.GetString ("Rename Folder");

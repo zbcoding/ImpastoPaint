@@ -12,7 +12,7 @@ namespace Pinta.Core;
 /// </summary>
 public sealed class LayerFolder (string name)
 {
-	public string Name { get; set; } = name;
+	public string Name { get; set => field = Layer.ClampName (value); } = Layer.ClampName (name);
 	public bool Hidden { get; set; }
 }
 

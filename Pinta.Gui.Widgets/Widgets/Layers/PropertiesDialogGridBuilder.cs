@@ -29,6 +29,7 @@ public static class PropertiesDialogGridBuilder
 		nameEntry.Hexpand = true;
 		nameEntry.Halign = Gtk.Align.Fill;
 		nameEntry.SetActivatesDefault (true);
+		nameEntry.SetMaxLength (Layer.MaxNameLength);
 
 		Gtk.CheckButton visibilityCheckbox = Gtk.CheckButton.NewWithLabel (Translations.GetString ("Visible"));
 

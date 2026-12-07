@@ -1,8 +1,12 @@
 # Add-ins
 
+Add-ins serve three audiences: add-ins written for upstream Pinta load unchanged, new Impasto
+add-ins use the same contract, and the basic features of PDN-style effect plugins are a
+goal (see "Not available yet").
+
 Packaging, discovery and installation are Mono.Addins': `.mpack` archives, a manifest, a
-registry under `~/.config/Impasto/addins/`. Add-ins built for upstream Pinta load here
-unchanged, and three separate concerns are easy to confuse, so keep them apart:
+registry under `~/.config/Impasto/addins/`. Three separate concerns are easy to confuse, so
+keep them apart:
 
 | Layer | Owner | Notes |
 |---|---|---|
@@ -28,7 +32,30 @@ Manifest, minimally:
 `PintaCore.PintaCompatVersion` is what this fork offers add-ins; `PintaAddinCompatVersion` is
 the oldest it accepts, and 3.0 is the GTK3 → GTK4 boundary below which nothing can work.
 
-Working example, with build and install steps: `samples/ImpastoSampleAddin`.
+`ApplicationVersion` is Impasto's release number, not the add-in API: depending on it makes an
+add-in incompatible with every host, and baking it into the add-in's own version ties the
+add-in to one release. Give the add-in its own version string.
+
+## Building an add-in
+
+An add-in compiles against an Impasto source checkout. `samples/ImpastoAddin.targets` finds
+that checkout and installs the build; copy it into the add-in's repository and import it:
+
+```xml
+<Import Project="ImpastoAddin.targets" />
+<ItemGroup>
+  <ImpastoProject Include="Pinta.Core;Pinta.Tools" />
+</ItemGroup>
+```
+
+- **Finding Impasto.** `IMPASTO_SOURCE_ROOT` (environment variable or `-p:`) wins. Otherwise
+  any folder beside the add-in project's folder that holds Impasto's sources qualifies, so the
+  checkout's folder name does not matter. The highest `configure.ac` version wins, then a main
+  git checkout over a linked worktree; a remaining tie is an error naming the candidates.
+- **Installing.** `dotnet build -p:InstallAddin=true` copies the assembly and the project's `icons`
+  directory to `Impasto/addins/addins/<AssemblyName>/` under the user's application data folder.
+
+Working example: `samples/ImpastoSampleAddin`, which builds against its own checkout.
 
 ## Provenance decides placement
 
@@ -94,3 +121,5 @@ Effects already default to `Resources.Icons.EffectsDefault`.
 - **File formats.** `ImageConverterManager.RegisterFormat` exists, but registration does not
   dedupe by extension and `UnregisterFormatByExtension` removes every format claiming that
   extension — including a built-in one. Both need fixing before add-in formats are safe.
+- **PDN-style plugins.** Basic PDN effect plugins are meant to run, but there is
+  no compatibility layer for their API yet.

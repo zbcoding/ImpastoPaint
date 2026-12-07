@@ -10,6 +10,12 @@ entries, is upstream Pinta work; the Impasto sections cover changes made in this
 
 Changes for the next release go here.
 
+### Added
+
+- Add-in developers can import `samples/ImpastoAddin.targets` to build against an Impasto
+  checkout in any folder beside the add-in, or the one `IMPASTO_SOURCE_ROOT` names, and
+  install with `dotnet build -p:InstallAddin=true` on Windows, macOS and Linux.
+
 ### Changed
 
 - Paste and Paste Into New Layer (Ctrl+Shift+V) put a region copied or cut in Impasto back

@@ -2,9 +2,7 @@
   Sample add-in, deliberately outside Pinta.sln: it is a fixture for the add-in contract, not
   part of the application, and building the solution must not build it.
 
-    dotnet build samples/ImpastoSampleAddin
-    cp -r samples/ImpastoSampleAddin/bin/Debug/net10.0/ImpastoSampleAddin.dll \
-          ~/.config/Impasto/addins/addins/ImpastoSampleAddin.0.1/
+    dotnet build samples/ImpastoSampleAddin -p:InstallAddin=true
 
   See samples/ImpastoSampleAddin/readme.md.
 -->
@@ -18,14 +16,15 @@
     <IsPackable>false</IsPackable>
     <!-- The host supplies every one of these at run time. -->
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <!-- In-tree, so this checkout is the one to build against. -->
+    <ImpastoSourceRoot>$(MSBuildThisFileDirectory)../..</ImpastoSourceRoot>
   </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Mono.Addins" />
-  </ItemGroup>
+  <Import Project="../ImpastoAddin.targets" />
 
   <ItemGroup>
-    <ProjectReference Include="../../Pinta.Core/Pinta.Core.csproj" Private="false" ExcludeAssets="runtime" />
+    <ImpastoProject Include="Pinta.Core" />
+    <PackageReference Include="Mono.Addins" />
   </ItemGroup>
 
 </Project>

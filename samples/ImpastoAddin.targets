@@ -1,0 +1,117 @@
+<!--
+  Builds an add-in against an Impasto source checkout and installs it for development.
+  Copy this file into the add-in's repository and import it from the add-in project:
+
+    <Import Project="ImpastoAddin.targets" />
+    <ItemGroup>
+      <ImpastoProject Include="Pinta.Core;Pinta.Tools" />
+    </ItemGroup>
+
+  Finding Impasto: IMPASTO_SOURCE_ROOT (environment variable or -p:) wins. Otherwise every
+  folder beside the add-in project's folder that contains Impasto's sources is a candidate,
+  whatever it is called. The highest version in configure.ac wins; between equal versions, a
+  main git checkout beats a linked worktree.
+
+  Installing: `dotnet build -p:InstallAddin=true` copies the add-in, and the project's own icons
+  directory if it has one, into the add-in registry Impasto scans at startup.
+-->
+<Project>
+
+  <PropertyGroup>
+    <ImpastoSourceRoot Condition="'$(ImpastoSourceRoot)' == ''">$(IMPASTO_SOURCE_ROOT)</ImpastoSourceRoot>
+    <!-- Searched for Impasto checkouts: the folder that holds the add-in project's folder. -->
+    <ImpastoSearchDirectory Condition="'$(ImpastoSearchDirectory)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/..'))</ImpastoSearchDirectory>
+    <!-- Mirrors SettingsManager.GetUserSettingsDirectory, which is ApplicationData/Impasto. -->
+    <ImpastoAddinsDirectory Condition="'$(ImpastoAddinsDirectory)' == ''">$([System.IO.Path]::Combine($([System.Environment]::GetFolderPath(SpecialFolder.ApplicationData)), 'Impasto', 'addins', 'addins'))</ImpastoAddinsDirectory>
+  </PropertyGroup>
+
+  <UsingTask TaskName="FindImpastoSource" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <ExplicitRoot ParameterType="System.String" />
+      <SearchDirectory ParameterType="System.String" Required="true" />
+      <SourceRoot ParameterType="System.String" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Linq" />
+      <Using Namespace="System.Text.RegularExpressions" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        Func<string, bool> isImpasto = dir =>
+          File.Exists (Path.Combine (dir, "Impasto", "Impasto.csproj"))
+          && File.Exists (Path.Combine (dir, "Pinta.Core", "Pinta.Core.csproj"));
+
+        if (!string.IsNullOrEmpty (ExplicitRoot)) {
+          SourceRoot = Path.GetFullPath (ExplicitRoot);
+          if (!isImpasto (SourceRoot))
+            Log.LogError ("IMPASTO_SOURCE_ROOT is '{0}', which is not an Impasto source checkout (no Impasto/Impasto.csproj and Pinta.Core/Pinta.Core.csproj).", SourceRoot);
+          return !Log.HasLoggedErrors;
+        }
+
+        Func<string, Version> versionOf = dir => {
+          string configure = Path.Combine (dir, "configure.ac");
+          Match match = File.Exists (configure)
+            ? Regex.Match (File.ReadAllText (configure), @"AC_INIT\(\[impasto\],\s*\[([0-9.]+)")
+            : Match.Empty;
+          Version parsed;
+          return match.Success && Version.TryParse (match.Groups[1].Value, out parsed) ? parsed : new Version (0, 0);
+        };
+
+        // A linked worktree has a .git file; a main checkout has a .git directory.
+        Func<string, bool> isMainCheckout = dir => Directory.Exists (Path.Combine (dir, ".git"));
+
+        var candidates = Directory.GetDirectories (SearchDirectory)
+          .Where (isImpasto)
+          .Select (dir => new { Dir = dir, Version = versionOf (dir), IsMainCheckout = isMainCheckout (dir) })
+          .OrderByDescending (c => c.Version)
+          .ThenByDescending (c => c.IsMainCheckout)
+          .ToList ();
+
+        if (candidates.Count == 0) {
+          Log.LogError ("No Impasto source checkout found beside this add-in in '{0}'. Set IMPASTO_SOURCE_ROOT to the checkout's path.", SearchDirectory);
+          return false;
+        }
+
+        var best = candidates[0];
+        var tied = candidates.Where (c => c.Version == best.Version && c.IsMainCheckout == best.IsMainCheckout).ToList ();
+        if (tied.Count > 1) {
+          Log.LogError ("Several Impasto checkouts have version {0}: {1}. Set IMPASTO_SOURCE_ROOT to the one to build against.", best.Version, string.Join (", ", tied.Select (c => c.Dir)));
+          return false;
+        }
+
+        SourceRoot = best.Dir;
+        Log.LogMessage ("Building against Impasto {0} at {1}", best.Version, SourceRoot);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <!-- Restore and build both read ProjectReference, restore partly in per-framework instances
+       of this project, so the Impasto projects are added before each of those readers. -->
+  <Target Name="AddImpastoProjectReferences"
+          BeforeTargets="_LoadRestoreGraphEntryPoints;_GenerateProjectRestoreGraphPerFramework;_GenerateRestoreProjectPathItemsPerFramework;AssignProjectConfiguration"
+          Condition="'@(ImpastoProject)' != ''">
+    <FindImpastoSource ExplicitRoot="$(ImpastoSourceRoot)" SearchDirectory="$(ImpastoSearchDirectory)">
+      <Output TaskParameter="SourceRoot" PropertyName="ImpastoSourceRoot" />
+    </FindImpastoSource>
+    <ItemGroup>
+      <!-- Impasto supplies these at run time, so they are not copied beside the add-in. Their
+           package runtime assets still flow, so a test project referencing the add-in runs. -->
+      <ProjectReference Include="@(ImpastoProject->'$(ImpastoSourceRoot)/%(Identity)/%(Identity).csproj')"
+                        Private="false" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="InstallImpastoAddin" AfterTargets="Build" Condition="'$(InstallAddin)' == 'true'">
+    <PropertyGroup>
+      <_ImpastoAddinInstallDirectory>$(ImpastoAddinsDirectory)/$(AssemblyName)</_ImpastoAddinInstallDirectory>
+    </PropertyGroup>
+    <ItemGroup>
+      <!-- The project's icons, not $(OutDir)icons: Impasto's own icons land there too. -->
+      <_ImpastoAddinIcon Include="$(MSBuildProjectDirectory)/icons/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(_ImpastoAddinInstallDirectory)" />
+    <Copy SourceFiles="@(_ImpastoAddinIcon)" DestinationFolder="$(_ImpastoAddinInstallDirectory)/icons/%(RecursiveDir)" />
+    <Message Importance="High" Text="Installed $(AssemblyName) to $(_ImpastoAddinInstallDirectory). It loads on Impasto's next start." />
+  </Target>
+
+</Project>

@@ -9,17 +9,17 @@ Installing it there exercises the same repository and install path as any third-
 It is not compiled into Impasto: doing that would turn the fixture into a built-in and stop
 testing the contract it exists to demonstrate.
 
-For development, build it and drop it into the add-in registry:
+For development, build and install it into the add-in registry in one step:
 
 ```
-dotnet build samples/ImpastoSampleAddin
-mkdir -p ~/.config/Impasto/addins/addins/ImpastoSampleAddin.0.1
-cp samples/ImpastoSampleAddin/bin/Debug/net10.0/ImpastoSampleAddin.dll \
-   ~/.config/Impasto/addins/addins/ImpastoSampleAddin.0.1/
+dotnet build samples/ImpastoSampleAddin -p:InstallAddin=true
 ```
 
-The registry is rescanned at startup, so the add-in appears on the next launch. Remove the
-directory to uninstall a development copy.
+That copies it to `Impasto/addins/addins/ImpastoSampleAddin/` under the user's application
+data folder (`~/.config` on Linux and macOS, `%APPDATA%` on Windows). The registry is
+rescanned at startup, so the add-in appears on the next launch. Remove the directory to
+uninstall the development copy, and uninstall a Gallery-installed copy first so only one is
+registered.
 
 Regenerate the checked-in Gallery package after changing the add-in or its version:
 

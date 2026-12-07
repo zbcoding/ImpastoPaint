@@ -5,7 +5,7 @@ Impasto is a painting and image editing application.
 A separate fork of [Pinta](https://github.com/PintaProject/Pinta) (MIT) that has new features and user interface of its own.
 
 Impasto inherits MIT-licensed code from Pinta, but is not related - Impasto features have different contributors.
-Many code changes, with links in commits, are inspired or sourced from Pinta, even though Impasto is a separate project. 
+Many code changes, with links in commits, are inspired or sourced from Pinta, even though Impasto is a separate project.
 
 Not maintained by Pinta contributors. Pinta itself was inspired by PDN, which used to have an
 MIT license. `Paint.NET` is a registered trademark of dotPDN LLC, so the PDN name, logo and
@@ -61,11 +61,17 @@ git fetch upstream && git rebase upstream/master
   merge the entries instead of renaming into a collision; and many `msgstr`s inflect or
   transliterate the product name (`Pinty`, `Pinto`, `Пинта`, `பிண்டா`), so searching for
   the literal name misses them. Verify with `msgfmt -c` over every catalogue.
-- **Other projects' changes are reimplemented clean-room.** A Pinta (or other) PR, commit or
-  issue can define what to build, never the code: no cherry-picks, merges or copied code.
-  One person or agent reads their change and writes a functional spec; a different one, who
-  has not seen that code, implements from the spec. Commits and the changelog describe the
-  result as Impasto's own work.
+- **Other projects' changes are reimplemented clean-room.** An external PR, commit or
+  issue can define what to build, but do not duplicate or copy-paste the code directly.
+  Do not copy-paste cherry-picks, merge or copy code. First write a functional spec, then
+  implement new code from the spec. Commits and the changelog should be able to describe the
+  result as Impasto Paint's code.
+- **Crediting upstream work:** In archival, historical, or rare cases, when a commit ports a PR,
+  link the PR author's GitHub profile in the commit message (e.g. `https://github.com/profile`)
+  plus the PR link, not just the username.
+- **Issue requests:**
+  For pure issue requests (no code), listing the reporter's name is
+  enough. Use `Issue reported by <name>` or `Requested by <name>` with the issue link.
 
 ## Identity
 

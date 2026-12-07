@@ -21,7 +21,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pinta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 01:08-0600\n"
+"POT-Creation-Date: 2026-12-07 00:18-0600\n"
 "PO-Revision-Date: 2025-12-31 18:06+0000\n"
 "Last-Translator: Stepan Andriiovych <4fbig9xyb@mozmail.com>\n"
 "Language-Team: Ukrainian\n"
@@ -125,7 +125,7 @@ msgstr ""
 msgid "Add Layer Mask"
 msgstr ""
 
-#: ../Impasto/Actions/Edit/PasteAction.cs:203
+#: ../Impasto/Actions/Edit/PasteAction.cs:208
 #: ../Pinta.Core/Actions/LayerActions.cs:76
 #: ../Pinta.Core/Actions/LayerActions.cs:772
 #: ../Pinta.Tools/Tools/MoveSelectedTool.cs:662
@@ -212,7 +212,7 @@ msgid "All Small Caps"
 msgstr ""
 
 #: ../Impasto/Actions/File/OpenDocumentAction.cs:153
-#: ../Pinta.Core/Actions/EditActions.cs:714
+#: ../Pinta.Core/Actions/EditActions.cs:720
 #: ../Pinta.Gui.Addins/AddinManagerDialog.cs:347
 msgid "All files"
 msgstr "Всі файли"
@@ -532,7 +532,7 @@ msgstr ""
 #: ../Impasto/Actions/Help/KeyboardShortcutsDialogAction.cs:138
 #: ../Impasto/Actions/Help/KeyboardShortcutsDialogAction.cs:151
 #: ../Impasto/Dialogs/PreferencesDialog.cs:455
-#: ../Pinta.Core/Actions/EditActions.cs:651
+#: ../Pinta.Core/Actions/EditActions.cs:657
 #: ../Pinta.Gui.Addins/InstallDialog.cs:126
 #: ../Pinta.Gui.Widgets/Widgets/ColorPickerDialog.cs:497
 #: ../Pinta.Tools/Dialogs/TextPropertiesDialog.cs:267
@@ -905,11 +905,11 @@ msgstr "Суміжні області"
 msgid "Contrast"
 msgstr "Контрастність"
 
-#: ../Pinta.Core/Actions/EditActions.cs:98
+#: ../Pinta.Core/Actions/EditActions.cs:103
 msgid "Copy"
 msgstr "Копіювати"
 
-#: ../Pinta.Core/Actions/EditActions.cs:105
+#: ../Pinta.Core/Actions/EditActions.cs:110
 msgid "Copy Merged"
 msgstr "Скопіювати виділене"
 
@@ -1001,8 +1001,8 @@ msgstr "Криві"
 msgid "Custom"
 msgstr "Власний"
 
-#: ../Pinta.Core/Actions/EditActions.cs:91
-#: ../Pinta.Core/Actions/EditActions.cs:413
+#: ../Pinta.Core/Actions/EditActions.cs:96
+#: ../Pinta.Core/Actions/EditActions.cs:418
 msgid "Cut"
 msgstr "Вирізати"
 
@@ -1078,16 +1078,16 @@ msgstr "Вилучено"
 msgid "Dents"
 msgstr "Вм'ятини"
 
-#: ../Pinta.Core/Actions/EditActions.cs:443
 #: ../Pinta.Core/Actions/EditActions.cs:448
+#: ../Pinta.Core/Actions/EditActions.cs:453
 msgid "Deselect"
 msgstr "Зняти виділення"
 
-#: ../Pinta.Core/Actions/EditActions.cs:169
+#: ../Pinta.Core/Actions/EditActions.cs:174
 msgid "Deselect All"
 msgstr "Зняти виділення"
 
-#: ../Pinta.Core/Actions/EditActions.cs:176
+#: ../Pinta.Core/Actions/EditActions.cs:181
 msgid "Deselect All (Quick)"
 msgstr ""
 
@@ -1314,8 +1314,8 @@ msgstr ""
 msgid "Equilateral Triangle"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:134
-#: ../Pinta.Core/Actions/EditActions.cs:414
+#: ../Pinta.Core/Actions/EditActions.cs:139
+#: ../Pinta.Core/Actions/EditActions.cs:419
 msgid "Erase Selection"
 msgstr "Видалити виділення"
 
@@ -1336,7 +1336,7 @@ msgid "Exclude (-) (Right Click)"
 msgstr "Від’єднати (-) (правий клік)"
 
 #. Translators: This refers to expanding the canvas size when pasting a larger image.
-#: ../Impasto/Actions/Edit/PasteAction.cs:259
+#: ../Impasto/Actions/Edit/PasteAction.cs:268
 msgid "Expand"
 msgstr "Розгорнути"
 
@@ -1433,8 +1433,8 @@ msgstr "Залити тло"
 msgid "Fill Object Background"
 msgstr "Заповнити фон об'єкту"
 
-#: ../Pinta.Core/Actions/EditActions.cs:141
-#: ../Pinta.Core/Actions/EditActions.cs:352
+#: ../Pinta.Core/Actions/EditActions.cs:146
+#: ../Pinta.Core/Actions/EditActions.cs:357
 msgid "Fill Selection"
 msgstr "Заповнити виділення"
 
@@ -1858,7 +1858,7 @@ msgstr ""
 msgid "Image Tabs"
 msgstr "Вкладки зображень"
 
-#: ../Impasto/Actions/Edit/PasteAction.cs:239
+#: ../Impasto/Actions/Edit/PasteAction.cs:248
 msgid "Image cannot be pasted"
 msgstr "Зображення не може бути вставлене"
 
@@ -1867,7 +1867,7 @@ msgstr "Зображення не може бути вставлене"
 msgid "Image files"
 msgstr "Файли зображень"
 
-#: ../Impasto/Actions/Edit/PasteAction.cs:246
+#: ../Impasto/Actions/Edit/PasteAction.cs:255
 msgid "Image larger than canvas"
 msgstr "Зображення більше ніж полотно"
 
@@ -2095,8 +2095,8 @@ msgstr "Перетнути ({0} + клацання лівою кнопкою)"
 msgid "Invert Colors"
 msgstr "Інвертувати кольори"
 
-#: ../Pinta.Core/Actions/EditActions.cs:148
-#: ../Pinta.Core/Actions/EditActions.cs:736
+#: ../Pinta.Core/Actions/EditActions.cs:153
+#: ../Pinta.Core/Actions/EditActions.cs:742
 msgid "Invert Selection"
 msgstr "Інвертувати виділення"
 
@@ -2892,7 +2892,7 @@ msgstr "Зміщення"
 
 #: ../Impasto/Actions/Edit/OffsetSelectionAction.cs:79
 #: ../Impasto/Dialogs/OffsetSelectionDialog.cs:52
-#: ../Pinta.Core/Actions/EditActions.cs:155
+#: ../Pinta.Core/Actions/EditActions.cs:160
 msgid "Offset Selection"
 msgstr "Вибір зміщення"
 
@@ -2931,7 +2931,7 @@ msgstr "Відкрити зображення"
 msgid "Open Image File"
 msgstr "Відкрити файл зображення"
 
-#: ../Pinta.Core/Actions/EditActions.cs:616
+#: ../Pinta.Core/Actions/EditActions.cs:622
 msgid "Open Palette File"
 msgstr "Відкрити палітру"
 
@@ -2948,7 +2948,7 @@ msgstr ""
 msgid "Open {0} files?"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:183
+#: ../Pinta.Core/Actions/EditActions.cs:188
 #: ../Pinta.Core/Actions/FileActions.cs:109
 msgid "Open..."
 msgstr "Відкрити…"
@@ -3054,7 +3054,7 @@ msgid ""
 "it become part of the layer's pixels."
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:255
+#: ../Pinta.Core/Actions/EditActions.cs:260
 #: ../Pinta.Effects/Effects/DitheringEffect.cs:176
 msgid "Palette"
 msgstr "Палітра"
@@ -3063,7 +3063,7 @@ msgstr "Палітра"
 msgid "Palette Source"
 msgstr "Джерело палітри"
 
-#: ../Pinta.Core/Actions/EditActions.cs:697
+#: ../Pinta.Core/Actions/EditActions.cs:703
 msgid "Palette files"
 msgstr "файли палітр"
 
@@ -3080,16 +3080,16 @@ msgid "Pan"
 msgstr "Панорама"
 
 #: ../Impasto/Actions/Edit/PasteAction.cs:133
-#: ../Pinta.Core/Actions/EditActions.cs:112
+#: ../Pinta.Core/Actions/EditActions.cs:117
 #: ../Pinta.Core/HistoryItems/PasteHistoryItem.cs:41
 msgid "Paste"
 msgstr "Вставити"
 
-#: ../Pinta.Core/Actions/EditActions.cs:119
+#: ../Pinta.Core/Actions/EditActions.cs:124
 msgid "Paste Alternate"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:127
+#: ../Pinta.Core/Actions/EditActions.cs:132
 msgid "Paste Into New Image"
 msgstr "Вставити як нове зображення"
 
@@ -3293,7 +3293,7 @@ msgid "Power"
 msgstr "Потужність"
 
 #. Translators: This refers to preserving the current canvas size when pasting a larger image.
-#: ../Impasto/Actions/Edit/PasteAction.cs:257
+#: ../Impasto/Actions/Edit/PasteAction.cs:266
 msgid "Preserve"
 msgstr "Зберегти стан"
 
@@ -3548,7 +3548,7 @@ msgstr "Червоний  "
 msgid "Red Eye Removal"
 msgstr "Прибирання ефекту червоних очей"
 
-#: ../Pinta.Core/Actions/EditActions.cs:84
+#: ../Pinta.Core/Actions/EditActions.cs:89
 msgid "Redo"
 msgstr "Відновити"
 
@@ -3685,7 +3685,7 @@ msgstr ""
 msgid "Reset All to Defaults"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:195
+#: ../Pinta.Core/Actions/EditActions.cs:200
 msgid "Reset to Default"
 msgstr "Початкові налаштування"
 
@@ -3896,7 +3896,7 @@ msgstr "Насиченість у відсотках"
 
 #: ../Impasto/Actions/File/SaveDocumentImplementationAction.cs:147
 #: ../Impasto/Actions/File/SaveDocumentImplementationAction.cs:418
-#: ../Pinta.Core/Actions/EditActions.cs:650
+#: ../Pinta.Core/Actions/EditActions.cs:656
 #: ../Pinta.Core/Actions/FileActions.cs:124
 msgid "Save"
 msgstr "Зберегти"
@@ -3905,7 +3905,7 @@ msgstr "Зберегти"
 msgid "Save All"
 msgstr "Зберегти все"
 
-#: ../Pinta.Core/Actions/EditActions.cs:189
+#: ../Pinta.Core/Actions/EditActions.cs:194
 #: ../Pinta.Core/Actions/FileActions.cs:131
 msgid "Save As..."
 msgstr "Зберегти як…"
@@ -3914,7 +3914,7 @@ msgstr "Зберегти як…"
 msgid "Save Image File"
 msgstr "Зберегти зображення"
 
-#: ../Pinta.Core/Actions/EditActions.cs:647
+#: ../Pinta.Core/Actions/EditActions.cs:653
 msgid "Save Palette File"
 msgstr "Зберегти Палітру"
 
@@ -3960,8 +3960,8 @@ msgstr ""
 msgid "Select"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:162
-#: ../Pinta.Core/Actions/EditActions.cs:369
+#: ../Pinta.Core/Actions/EditActions.cs:167
+#: ../Pinta.Core/Actions/EditActions.cs:374
 msgid "Select All"
 msgstr "Виділити все"
 
@@ -4016,7 +4016,7 @@ msgstr ""
 msgid "Sepia"
 msgstr "Сепія"
 
-#: ../Pinta.Core/Actions/EditActions.cs:201
+#: ../Pinta.Core/Actions/EditActions.cs:206
 msgid "Set Number of Colors"
 msgstr "Встановіть число кольорів"
 
@@ -4037,7 +4037,7 @@ msgstr ""
 msgid "Settings files"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:207
+#: ../Pinta.Core/Actions/EditActions.cs:212
 msgid "Settings..."
 msgstr ""
 
@@ -4421,7 +4421,7 @@ msgstr ""
 msgid "The '{0}' add-in may not be compatible with this version of Impasto"
 msgstr "Додаток '{0}' може бути не сумісним з цією версією Impasto"
 
-#: ../Impasto/Actions/Edit/PasteAction.cs:240
+#: ../Impasto/Actions/Edit/PasteAction.cs:249
 msgid "The clipboard does not contain an image."
 msgstr "Буфер обміну не містить зображення."
 
@@ -4481,7 +4481,7 @@ msgstr "Будуть встановлені такі пакунки:"
 msgid "The following packages will be uninstalled:"
 msgstr "Такі пакунки будуть вилучені:"
 
-#: ../Impasto/Actions/Edit/PasteAction.cs:247
+#: ../Impasto/Actions/Edit/PasteAction.cs:256
 msgid ""
 "The image being pasted is larger than the canvas. What would you like to do "
 "to the canvas size?"
@@ -4847,7 +4847,7 @@ msgstr ""
 msgid "Underline"
 msgstr "Підкреслений"
 
-#: ../Pinta.Core/Actions/EditActions.cs:77
+#: ../Pinta.Core/Actions/EditActions.cs:82
 msgid "Undo"
 msgstr "Відмінити"
 
@@ -4898,7 +4898,7 @@ msgstr "Незбережених зображень {0}"
 msgid "Unsupported file format"
 msgstr "Формат файлу не підтримується"
 
-#: ../Pinta.Core/Actions/EditActions.cs:639
+#: ../Pinta.Core/Actions/EditActions.cs:645
 msgid "Unsupported palette format"
 msgstr "Формат палітри не підтримується"
 
@@ -5080,7 +5080,7 @@ msgstr "По розміру виділення"
 msgid "_Adjustments"
 msgstr "_Кольори"
 
-#: ../Impasto/Actions/Edit/PasteAction.cs:255
+#: ../Impasto/Actions/Edit/PasteAction.cs:264
 #: ../Impasto/Actions/File/CloseDocumentAction.cs:108
 #: ../Impasto/Dialogs/ProgressDialog.cs:71 ../Impasto/MainWindow.cs:1221
 #: ../Pinta.Core/Classes/Re-editable/ObjectRasterizer.cs:197

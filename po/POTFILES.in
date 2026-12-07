@@ -135,6 +135,7 @@ Pinta.Core/Classes/Color/ColorBgra.Defaults.cs
 Pinta.Core/Classes/Color/ColorBgra.cs
 Pinta.Core/Classes/ColorGradient.cs
 Pinta.Core/Classes/ColorTransferMode.cs
+Pinta.Core/Classes/CopiedRegion.cs
 Pinta.Core/Classes/DeferredAction.cs
 Pinta.Core/Classes/DialogAttributes.cs
 Pinta.Core/Classes/Document.cs

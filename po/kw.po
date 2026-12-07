@@ -21,7 +21,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 01:08-0600\n"
+"POT-Creation-Date: 2026-12-07 00:18-0600\n"
 "PO-Revision-Date: 2026-01-28 10:50+0000\n"
 "Last-Translator: Flynn <cirilla@tuta.io>\n"
 "Language-Team: Cornish\n"
@@ -127,7 +127,7 @@ msgstr ""
 msgid "Add Layer Mask"
 msgstr ""
 
-#: ../Impasto/Actions/Edit/PasteAction.cs:203
+#: ../Impasto/Actions/Edit/PasteAction.cs:208
 #: ../Pinta.Core/Actions/LayerActions.cs:76
 #: ../Pinta.Core/Actions/LayerActions.cs:772
 #: ../Pinta.Tools/Tools/MoveSelectedTool.cs:662
@@ -214,7 +214,7 @@ msgid "All Small Caps"
 msgstr ""
 
 #: ../Impasto/Actions/File/OpenDocumentAction.cs:153
-#: ../Pinta.Core/Actions/EditActions.cs:714
+#: ../Pinta.Core/Actions/EditActions.cs:720
 #: ../Pinta.Gui.Addins/AddinManagerDialog.cs:347
 msgid "All files"
 msgstr "Oll restrennow"
@@ -534,7 +534,7 @@ msgstr ""
 #: ../Impasto/Actions/Help/KeyboardShortcutsDialogAction.cs:138
 #: ../Impasto/Actions/Help/KeyboardShortcutsDialogAction.cs:151
 #: ../Impasto/Dialogs/PreferencesDialog.cs:455
-#: ../Pinta.Core/Actions/EditActions.cs:651
+#: ../Pinta.Core/Actions/EditActions.cs:657
 #: ../Pinta.Gui.Addins/InstallDialog.cs:126
 #: ../Pinta.Gui.Widgets/Widgets/ColorPickerDialog.cs:497
 #: ../Pinta.Tools/Dialogs/TextPropertiesDialog.cs:267
@@ -906,11 +906,11 @@ msgstr "Didorr"
 msgid "Contrast"
 msgstr "Gorthwedh"
 
-#: ../Pinta.Core/Actions/EditActions.cs:98
+#: ../Pinta.Core/Actions/EditActions.cs:103
 msgid "Copy"
 msgstr "Kopia"
 
-#: ../Pinta.Core/Actions/EditActions.cs:105
+#: ../Pinta.Core/Actions/EditActions.cs:110
 msgid "Copy Merged"
 msgstr "Kopia Kesunys"
 
@@ -1001,8 +1001,8 @@ msgstr "Kromennow"
 msgid "Custom"
 msgstr "A-vusur"
 
-#: ../Pinta.Core/Actions/EditActions.cs:91
-#: ../Pinta.Core/Actions/EditActions.cs:413
+#: ../Pinta.Core/Actions/EditActions.cs:96
+#: ../Pinta.Core/Actions/EditActions.cs:418
 msgid "Cut"
 msgstr "Treghi"
 
@@ -1078,16 +1078,16 @@ msgstr "Dileys"
 msgid "Dents"
 msgstr "Brallow"
 
-#: ../Pinta.Core/Actions/EditActions.cs:443
 #: ../Pinta.Core/Actions/EditActions.cs:448
+#: ../Pinta.Core/Actions/EditActions.cs:453
 msgid "Deselect"
 msgstr "Didewis"
 
-#: ../Pinta.Core/Actions/EditActions.cs:169
+#: ../Pinta.Core/Actions/EditActions.cs:174
 msgid "Deselect All"
 msgstr "Didewis Oll"
 
-#: ../Pinta.Core/Actions/EditActions.cs:176
+#: ../Pinta.Core/Actions/EditActions.cs:181
 msgid "Deselect All (Quick)"
 msgstr ""
 
@@ -1312,8 +1312,8 @@ msgstr "Gallosegi kovadhow keworransel po chanjyow fara rag prevessa"
 msgid "Equilateral Triangle"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:134
-#: ../Pinta.Core/Actions/EditActions.cs:414
+#: ../Pinta.Core/Actions/EditActions.cs:139
+#: ../Pinta.Core/Actions/EditActions.cs:419
 msgid "Erase Selection"
 msgstr "Defendya Dewis"
 
@@ -1334,7 +1334,7 @@ msgid "Exclude (-) (Right Click)"
 msgstr "Defendya (-) (Klyck Dyghow)"
 
 #. Translators: This refers to expanding the canvas size when pasting a larger image.
-#: ../Impasto/Actions/Edit/PasteAction.cs:259
+#: ../Impasto/Actions/Edit/PasteAction.cs:268
 msgid "Expand"
 msgstr "Omlesa"
 
@@ -1431,8 +1431,8 @@ msgstr "Lenwel Kilva"
 msgid "Fill Object Background"
 msgstr "Lenwel Kilva Tra"
 
-#: ../Pinta.Core/Actions/EditActions.cs:141
-#: ../Pinta.Core/Actions/EditActions.cs:352
+#: ../Pinta.Core/Actions/EditActions.cs:146
+#: ../Pinta.Core/Actions/EditActions.cs:357
 msgid "Fill Selection"
 msgstr "Lenwel Dewis"
 
@@ -1855,7 +1855,7 @@ msgstr ""
 msgid "Image Tabs"
 msgstr "Tabbow Aven"
 
-#: ../Impasto/Actions/Edit/PasteAction.cs:239
+#: ../Impasto/Actions/Edit/PasteAction.cs:248
 msgid "Image cannot be pasted"
 msgstr "Aven na bos dasskrifys"
 
@@ -1864,7 +1864,7 @@ msgstr "Aven na bos dasskrifys"
 msgid "Image files"
 msgstr "Restrennow avenyow"
 
-#: ../Impasto/Actions/Edit/PasteAction.cs:246
+#: ../Impasto/Actions/Edit/PasteAction.cs:255
 msgid "Image larger than canvas"
 msgstr "Aven moy bras ages kewarghlen"
 
@@ -2085,8 +2085,8 @@ msgstr ""
 msgid "Invert Colors"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:148
-#: ../Pinta.Core/Actions/EditActions.cs:736
+#: ../Pinta.Core/Actions/EditActions.cs:153
+#: ../Pinta.Core/Actions/EditActions.cs:742
 msgid "Invert Selection"
 msgstr ""
 
@@ -2840,7 +2840,7 @@ msgstr ""
 
 #: ../Impasto/Actions/Edit/OffsetSelectionAction.cs:79
 #: ../Impasto/Dialogs/OffsetSelectionDialog.cs:52
-#: ../Pinta.Core/Actions/EditActions.cs:155
+#: ../Pinta.Core/Actions/EditActions.cs:160
 msgid "Offset Selection"
 msgstr ""
 
@@ -2879,7 +2879,7 @@ msgstr ""
 msgid "Open Image File"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:616
+#: ../Pinta.Core/Actions/EditActions.cs:622
 msgid "Open Palette File"
 msgstr ""
 
@@ -2896,7 +2896,7 @@ msgstr ""
 msgid "Open {0} files?"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:183
+#: ../Pinta.Core/Actions/EditActions.cs:188
 #: ../Pinta.Core/Actions/FileActions.cs:109
 msgid "Open..."
 msgstr ""
@@ -3002,7 +3002,7 @@ msgid ""
 "it become part of the layer's pixels."
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:255
+#: ../Pinta.Core/Actions/EditActions.cs:260
 #: ../Pinta.Effects/Effects/DitheringEffect.cs:176
 msgid "Palette"
 msgstr ""
@@ -3011,7 +3011,7 @@ msgstr ""
 msgid "Palette Source"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:697
+#: ../Pinta.Core/Actions/EditActions.cs:703
 msgid "Palette files"
 msgstr ""
 
@@ -3028,16 +3028,16 @@ msgid "Pan"
 msgstr ""
 
 #: ../Impasto/Actions/Edit/PasteAction.cs:133
-#: ../Pinta.Core/Actions/EditActions.cs:112
+#: ../Pinta.Core/Actions/EditActions.cs:117
 #: ../Pinta.Core/HistoryItems/PasteHistoryItem.cs:41
 msgid "Paste"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:119
+#: ../Pinta.Core/Actions/EditActions.cs:124
 msgid "Paste Alternate"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:127
+#: ../Pinta.Core/Actions/EditActions.cs:132
 msgid "Paste Into New Image"
 msgstr ""
 
@@ -3241,7 +3241,7 @@ msgid "Power"
 msgstr ""
 
 #. Translators: This refers to preserving the current canvas size when pasting a larger image.
-#: ../Impasto/Actions/Edit/PasteAction.cs:257
+#: ../Impasto/Actions/Edit/PasteAction.cs:266
 msgid "Preserve"
 msgstr ""
 
@@ -3496,7 +3496,7 @@ msgstr ""
 msgid "Red Eye Removal"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:84
+#: ../Pinta.Core/Actions/EditActions.cs:89
 msgid "Redo"
 msgstr ""
 
@@ -3633,7 +3633,7 @@ msgstr ""
 msgid "Reset All to Defaults"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:195
+#: ../Pinta.Core/Actions/EditActions.cs:200
 msgid "Reset to Default"
 msgstr ""
 
@@ -3844,7 +3844,7 @@ msgstr ""
 
 #: ../Impasto/Actions/File/SaveDocumentImplementationAction.cs:147
 #: ../Impasto/Actions/File/SaveDocumentImplementationAction.cs:418
-#: ../Pinta.Core/Actions/EditActions.cs:650
+#: ../Pinta.Core/Actions/EditActions.cs:656
 #: ../Pinta.Core/Actions/FileActions.cs:124
 msgid "Save"
 msgstr ""
@@ -3853,7 +3853,7 @@ msgstr ""
 msgid "Save All"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:189
+#: ../Pinta.Core/Actions/EditActions.cs:194
 #: ../Pinta.Core/Actions/FileActions.cs:131
 msgid "Save As..."
 msgstr ""
@@ -3862,7 +3862,7 @@ msgstr ""
 msgid "Save Image File"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:647
+#: ../Pinta.Core/Actions/EditActions.cs:653
 msgid "Save Palette File"
 msgstr ""
 
@@ -3908,8 +3908,8 @@ msgstr ""
 msgid "Select"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:162
-#: ../Pinta.Core/Actions/EditActions.cs:369
+#: ../Pinta.Core/Actions/EditActions.cs:167
+#: ../Pinta.Core/Actions/EditActions.cs:374
 msgid "Select All"
 msgstr ""
 
@@ -3964,7 +3964,7 @@ msgstr ""
 msgid "Sepia"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:201
+#: ../Pinta.Core/Actions/EditActions.cs:206
 msgid "Set Number of Colors"
 msgstr ""
 
@@ -3985,7 +3985,7 @@ msgstr ""
 msgid "Settings files"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:207
+#: ../Pinta.Core/Actions/EditActions.cs:212
 msgid "Settings..."
 msgstr ""
 
@@ -4368,7 +4368,7 @@ msgstr ""
 msgid "The '{0}' add-in may not be compatible with this version of Impasto"
 msgstr ""
 
-#: ../Impasto/Actions/Edit/PasteAction.cs:240
+#: ../Impasto/Actions/Edit/PasteAction.cs:249
 msgid "The clipboard does not contain an image."
 msgstr ""
 
@@ -4428,7 +4428,7 @@ msgstr ""
 msgid "The following packages will be uninstalled:"
 msgstr ""
 
-#: ../Impasto/Actions/Edit/PasteAction.cs:247
+#: ../Impasto/Actions/Edit/PasteAction.cs:256
 msgid ""
 "The image being pasted is larger than the canvas. What would you like to do "
 "to the canvas size?"
@@ -4788,7 +4788,7 @@ msgstr ""
 msgid "Underline"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:77
+#: ../Pinta.Core/Actions/EditActions.cs:82
 msgid "Undo"
 msgstr ""
 
@@ -4839,7 +4839,7 @@ msgstr ""
 msgid "Unsupported file format"
 msgstr ""
 
-#: ../Pinta.Core/Actions/EditActions.cs:639
+#: ../Pinta.Core/Actions/EditActions.cs:645
 msgid "Unsupported palette format"
 msgstr ""
 
@@ -5017,7 +5017,7 @@ msgstr ""
 msgid "_Adjustments"
 msgstr ""
 
-#: ../Impasto/Actions/Edit/PasteAction.cs:255
+#: ../Impasto/Actions/Edit/PasteAction.cs:264
 #: ../Impasto/Actions/File/CloseDocumentAction.cs:108
 #: ../Impasto/Dialogs/ProgressDialog.cs:71 ../Impasto/MainWindow.cs:1221
 #: ../Pinta.Core/Classes/Re-editable/ObjectRasterizer.cs:197

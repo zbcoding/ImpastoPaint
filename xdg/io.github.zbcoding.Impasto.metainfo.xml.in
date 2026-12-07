@@ -51,6 +51,12 @@
     <binary>impasto</binary>
   </provides>
   <releases>
+    <release version="0.8.1" date="2026-12-07">
+      <url>https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.8.1</url>
+      <description>
+        <p>Cutting or copying part of a picture and pasting it, including onto a new layer, puts it back where it came from and keeps the selection's shape.</p>
+      </description>
+    </release>
     <release version="0.8.0" date="2026-12-03">
       <url>https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.8.0</url>
       <description>

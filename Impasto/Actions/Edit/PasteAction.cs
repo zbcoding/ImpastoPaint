@@ -160,6 +160,11 @@ internal sealed class PasteAction : IActionHandler
 
 		Cairo.ImageSurface cb_image = cb_texture.ToSurface ();
 
+		// An image Impasto copied itself goes back where it was copied from, in the copied outline.
+		CopiedRegion? copied_region = actions.Edit.CopiedRegions.Find (cb);
+		if (copied_region is not null)
+			pastePosition = copied_region.Origin;
+
 		var canvas_size = doc.ImageSize;
 
 		// If the image being pasted is larger than the canvas size, allow the user to optionally resize the canvas
@@ -222,7 +227,11 @@ internal sealed class PasteAction : IActionHandler
 
 		var old_selection = doc.Selection.Clone ();
 
-		doc.Selection.CreateRectangleSelection (new RectangleD ((PointD) pastePosition, cb_image.Width, cb_image.Height));
+		if (copied_region is null)
+			doc.Selection.CreateRectangleSelection (new RectangleD ((PointD) pastePosition, cb_image.Width, cb_image.Height));
+		else
+			doc.Selection = copied_region.CreateSelectionAt (pastePosition);
+
 		doc.Selection.Visible = true;
 
 		doc.Workspace.Invalidate ();

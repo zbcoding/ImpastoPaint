@@ -57,6 +57,11 @@ public sealed class EditActions
 	// Impasto: application preferences (default canvas size, etc.).
 	public Command Preferences { get; }
 
+	/// <summary>
+	/// Where the image Impasto last copied came from, while the clipboard still holds it.
+	/// </summary>
+	public CopiedRegionTracker CopiedRegions { get; } = new ();
+
 	private Gio.File? last_palette_dir = null;
 	private Document? active_document = null;
 
@@ -532,7 +537,7 @@ public sealed class EditActions
 		CopyLayersToClipboard (doc, doc.Layers.GetLayersToPaint (), cb);
 	}
 
-	private static void CopyLayersToClipboard (Document doc, IEnumerable<Layer> layers, Gdk.Clipboard clipboard)
+	private void CopyLayersToClipboard (Document doc, IEnumerable<Layer> layers, Gdk.Clipboard clipboard)
 	{
 		RectangleI rect = doc.GetSelectedBounds (true);
 		if (rect.IsEmpty)
@@ -550,6 +555,7 @@ public sealed class EditActions
 		}
 
 		clipboard.SetImage (dest);
+		CopiedRegions.Remember (clipboard, new CopiedRegion (doc.Selection, rect));
 	}
 
 	private void HandlerPintaCoreActionsEditCutActivated (object sender, EventArgs e)

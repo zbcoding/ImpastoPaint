@@ -61,11 +61,11 @@ git fetch upstream && git rebase upstream/master
   merge the entries instead of renaming into a collision; and many `msgstr`s inflect or
   transliterate the product name (`Pinty`, `Pinto`, `Пинта`, `பிண்டா`), so searching for
   the literal name misses them. Verify with `msgfmt -c` over every catalogue.
-- **Crediting upstream work:** when a commit ports a Pinta PR, link the PR author's GitHub
-  profile in the commit message (e.g. `https://github.com/Sam-Gledhill`) plus the PR link,
-  not just the username. For pure issue requests (no code), listing the reporter's name is
-  enough and we avoid `Credit:` wording — use `Issue reported by <name>` or
-  `Requested by <name>` with the issue link.
+- **Other projects' changes are reimplemented clean-room.** A Pinta (or other) PR, commit or
+  issue can define what to build, never the code: no cherry-picks, merges or copied code.
+  One person or agent reads their change and writes a functional spec; a different one, who
+  has not seen that code, implements from the spec. Commits and the changelog describe the
+  result as Impasto's own work.
 
 ## Identity
 

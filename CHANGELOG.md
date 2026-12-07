@@ -10,6 +10,13 @@ entries, is upstream Pinta work; the Impasto sections cover changes made in this
 
 Changes for the next release go here.
 
+### Changed
+
+- Paste and Paste Into New Layer (Ctrl+Shift+V) put a region copied or cut in Impasto back
+  where it came from, so cutting from one layer and pasting onto a new one keeps it in place.
+  An ellipse or lasso selection keeps its shape when pasted. Images copied in other
+  applications still paste at the top-left of the view.
+
 ## Impasto - [0.8.0](https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.8.0) - 2026-12-03
 
 ### Added

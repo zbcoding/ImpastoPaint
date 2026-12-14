@@ -10,6 +10,12 @@ entries, is upstream Pinta work; the Impasto sections cover changes made in this
 
 Changes for the next release go here.
 
+### Changed
+
+- On Linux, Impasto uses GTK's GL renderer unless `GSK_RENDERER` names another. With GTK's
+  default Vulkan renderer, brush strokes ran at half the frame rate on some drivers (NVIDIA
+  with fractional display scaling).
+
 ### Fixed
 
 - Autosave no longer freezes the app while it writes. It used to block for several seconds

@@ -60,6 +60,13 @@ internal sealed class MainClass
 			Console.WriteLine (ex);
 		}
 
+		// GTK's Vulkan renderer paints the canvas at half the frame rate of its GL renderer on some
+		// Linux drivers (NVIDIA at a fractional display scale). Setting GSK_RENDERER still picks one.
+		if (OperatingSystem.IsLinux ()) {
+			GLib.Module.Initialize ();
+			GLib.Functions.Setenv ("GSK_RENDERER", "ngl", overwrite: false);
+		}
+
 		var threads_option = new Option<int> (
 			name: "--render-threads",
 			aliases: "-rt") {

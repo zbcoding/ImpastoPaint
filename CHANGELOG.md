@@ -12,9 +12,9 @@ Changes for the next release go here.
 
 ### Changed
 
-- On Linux, Impasto uses GTK's GL renderer unless `GSK_RENDERER` names another. With GTK's
-  default Vulkan renderer, brush strokes ran at half the frame rate on some drivers (NVIDIA
-  with fractional display scaling).
+- On Linux, Impasto uses GTK's GL renderer unless `GSK_RENDERER` names another, such as
+  `GSK_RENDERER=vulkan` for GTK's own default. With the Vulkan renderer, brush strokes ran at
+  half the frame rate on some drivers (NVIDIA with fractional display scaling).
 
 ### Fixed
 

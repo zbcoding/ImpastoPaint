@@ -17,6 +17,14 @@ public static class StartupDefaults
 		=> current.Name.Length == 0 ? new CultureInfo ("en-US") : null;
 
 	/// <summary>
+	/// The C library's name for <paramref name="culture"/>, e.g. en-CA becomes en_CA.UTF-8. Distros
+	/// generate locales with a codeset, so without one the C library rejects the name and GTK warns
+	/// and falls back to the C locale.
+	/// </summary>
+	public static string NativeLocaleName (CultureInfo culture)
+		=> culture.Name.Replace ('-', '_') + ".UTF-8";
+
+	/// <summary>
 	/// The GSK renderer to request, or null to leave GTK's choice. On Linux GTK's Vulkan renderer
 	/// paints the canvas at half the frame rate of its GL renderer on some drivers (NVIDIA at a
 	/// fractional display scale); a renderer the user set with GSK_RENDERER always wins.

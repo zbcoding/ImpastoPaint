@@ -44,8 +44,7 @@ public static class Translations
 		// Note we need to initialize the GLib module since this is called very early in startup,
 		// before GTK is initialized.
 		GLib.Module.Initialize ();
-		string lang = cultureInfo.Name.Replace ('-', '_'); // convert names like en-CA to en_CA
-		GLib.Functions.Setenv ("LANG", lang, overwrite: true);
+		GLib.Functions.Setenv ("LANG", StartupDefaults.NativeLocaleName (cultureInfo), overwrite: true);
 	}
 
 	public static string GetString (string text)

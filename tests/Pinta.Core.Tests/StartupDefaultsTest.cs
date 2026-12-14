@@ -28,6 +28,15 @@ internal sealed class StartupDefaultsTest
 		=> Assert.That (StartupDefaults.FallbackCulture (new CultureInfo (name)), Is.Null);
 
 	/// <summary>
+	/// GTK reads LANG for the categories the session leaves unset. A bare "en_US" matches no
+	/// locale the C library has installed, so GTK warned and fell back to C.
+	/// </summary>
+	[TestCase ("en-US", "en_US.UTF-8")]
+	[TestCase ("pt-BR", "pt_BR.UTF-8")]
+	public void TheNativeLocaleNameCarriesACodeset (string culture, string expected)
+		=> Assert.That (StartupDefaults.NativeLocaleName (new CultureInfo (culture)), Is.EqualTo (expected));
+
+	/// <summary>
 	/// GTK 4.24 renamed the GL renderer from "ngl" to "gl" and warns about the old name, so the
 	/// default must be the current name.
 	/// </summary>

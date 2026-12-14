@@ -10,6 +10,11 @@ entries, is upstream Pinta work; the Impasto sections cover changes made in this
 
 Changes for the next release go here.
 
+### Fixed
+
+- GTK no longer warns "Locale not supported by C library" at startup and falls back to the
+  C locale.
+
 ## Impasto - [0.8.2](https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.8.2) - 2026-12-14
 
 ### Changed

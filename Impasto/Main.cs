@@ -47,12 +47,9 @@ internal sealed class MainClass
 
 		string locale_dir = Path.Combine (SystemManager.GetDataRootDirectory (), "locale");
 
-		// A C/POSIX locale gives .NET the invariant culture, whose empty name makes Mono.Addins throw
-		// while localizing an add-in's strings, so those add-ins fail to load. Such a locale names no
-		// language, and the UI is shown in English for it anyway.
-		if (CultureInfo.CurrentCulture.Name.Length == 0)
+		if (StartupDefaults.FallbackCulture (CultureInfo.CurrentCulture) is { } fallback)
 			CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture =
-				CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo ("en-US");
+				CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = fallback;
 
 		try {
 			Translations.Init ("impasto", locale_dir);
@@ -60,11 +57,9 @@ internal sealed class MainClass
 			Console.WriteLine (ex);
 		}
 
-		// GTK's Vulkan renderer paints the canvas at half the frame rate of its GL renderer on some
-		// Linux drivers (NVIDIA at a fractional display scale). Setting GSK_RENDERER still picks one.
-		if (OperatingSystem.IsLinux ()) {
+		if (StartupDefaults.DefaultRenderer (OperatingSystem.IsLinux (), Environment.GetEnvironmentVariable ("GSK_RENDERER")) is { } renderer) {
 			GLib.Module.Initialize ();
-			GLib.Functions.Setenv ("GSK_RENDERER", "ngl", overwrite: false);
+			GLib.Functions.Setenv ("GSK_RENDERER", renderer, overwrite: false);
 		}
 
 		var threads_option = new Option<int> (

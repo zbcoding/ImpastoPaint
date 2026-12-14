@@ -15,6 +15,7 @@ in its own document in this directory:
 | [state-machines.md](state-machines.md) | Explicit and implicit state machines: states, invariants, transition tables, known invalid states and the issues grouping their fixes |
 | [releases.md](releases.md) | The step-by-step checklist for cutting a `v*` release |
 | [logos/](logos/README.md) | The current app logo and every earlier one, by release, plus the files rendered from it |
+| [pinta-history.md](pinta-history.md) | Pinta's release notes from before the fork (3.1.2 back to 1.7), kept for their contributor credits |
 
 Working notes for individual subsystems stay in `../docs-private/`, which is untracked —
 they are scratch, not published documentation.

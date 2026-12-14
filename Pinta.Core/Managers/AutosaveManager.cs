@@ -6,11 +6,8 @@
 // startup is by definition the leftovers of a session that died - those are what the
 // recovery dialog offers.
 //
-// ponytail: the export itself runs on the main loop, so it is scheduled for a moment when
-// the user isn't interacting rather than being made interruptible. Ceiling: a document slow
-// enough to export that a stall is visible even from an idle start. Upgrade path is to
-// snapshot the layer surfaces on the main thread and encode off it, which needs the whole
-// document - objects and text engines included - to be safe to read from another thread.
+// Only copying the document's pixels and sidecar data runs on the main loop; PNG encoding
+// and writing, which are nearly all of an export's cost, run on a worker thread.
 //
 // Based on Pinta PR #2189 by: colin-i
 
@@ -21,6 +18,7 @@ using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace Pinta.Core;
 
@@ -60,9 +58,9 @@ public sealed class AutosaveManager
 	private const string PARTIAL_EXTENSION = ".part";
 
 	/// <summary>
-	/// Share of wall-clock time a document may spend being autosaved. Exporting blocks the
-	/// UI, so an expensive document waits proportionally longer between autosaves rather
-	/// than stalling the app every interval - or, worse, being skipped for its size.
+	/// Share of wall-clock time a document may spend blocking the UI to be autosaved. An
+	/// expensive document waits proportionally longer between autosaves rather than stalling
+	/// the app every interval - or, worse, being skipped for its size.
 	/// </summary>
 	private const int EXPORT_DUTY_DIVISOR = 50;
 
@@ -111,6 +109,11 @@ public sealed class AutosaveManager
 
 	// When the current run of pointer-held deferrals began. Null while nothing is deferred.
 	private DateTime? deferred_since;
+
+	// The autosave being encoded and written on a worker thread. One at a time, since each holds
+	// a copy of its document's pixels; its completion queues the attempt that handles the rest.
+	private sealed record PendingAutosave (Document Document, int State, double CaptureSeconds, Task Write);
+	private PendingAutosave? pending_autosave;
 
 	public AutosaveManager (
 		ISettingsService settings,
@@ -175,6 +178,10 @@ public sealed class AutosaveManager
 			retry_timer_id = 0;
 		}
 
+		// A write still running would recreate the files deleted below.
+		WaitForPendingAutosave ();
+		pending_autosave = null;
+
 		document_slots.Clear ();
 		autosaved_states.Clear ();
 		next_autosave_times.Clear ();
@@ -229,8 +236,8 @@ public sealed class AutosaveManager
 	{
 		autosave_scheduled = false;
 
-		// Exporting blocks the main loop for as long as it takes to write the file, so it
-		// must not begin in the middle of a brush stroke, a drag, or any other gesture.
+		// Capturing a document blocks the main loop for as long as it takes to copy its pixels,
+		// so it must not begin in the middle of a brush stroke, a drag, or any other gesture.
 		// Strokes end, so this defers the work rather than skipping it - but only up to
 		// MAX_INTERVAL_SECONDS. Left unbounded, one very long continuous stroke would defeat
 		// this class's own documented "longest a document may go without being autosaved"
@@ -307,6 +314,11 @@ public sealed class AutosaveManager
 
 	internal void AutosaveDirtyDocuments (IImageExporter exporter)
 	{
+		if (pending_autosave is { Write.IsCompleted: false })
+			return;
+
+		FinishPendingAutosave ();
+
 		// Documents closed since the last tick keep neither their slot nor their file.
 		foreach (Document closed in document_slots.Keys.Except (workspace.OpenDocuments).ToArray ())
 			Forget (closed);
@@ -334,13 +346,14 @@ public sealed class AutosaveManager
 			// permission the user revoked - must not cost every document after it in the
 			// list its autosave, which is what an exception escaping this loop would do.
 			try {
+				if (exporter is OraFormat) {
+					StartBackgroundAutosave (document, state);
+					return;
+				}
+
 				Autosave (document, exporter);
 			} catch (Exception e) {
-				Console.Error.WriteLine ($"Failed to autosave '{document.DisplayName}': {e}");
-
-				// Left out of autosaved_states so the next attempt still happens, but held
-				// off for an interval so a document that always fails is not always retried.
-				next_autosave_times[document] = DateTime.UtcNow.AddSeconds (IntervalSeconds);
+				RecordFailure (document, e);
 				continue;
 			}
 
@@ -348,38 +361,118 @@ public sealed class AutosaveManager
 		}
 	}
 
+	private void RecordFailure (Document document, Exception e)
+	{
+		Console.Error.WriteLine ($"Failed to autosave '{document.DisplayName}': {e}");
+
+		// Left out of autosaved_states so the next attempt still happens, but held
+		// off for an interval so a document that always fails is not always retried.
+		next_autosave_times[document] = DateTime.UtcNow.AddSeconds (IntervalSeconds);
+	}
+
+	/// <summary>
+	/// Copies <paramref name="document"/> on the main thread, then encodes and writes the copy on
+	/// a worker thread, so the UI stalls only for the copy.
+	/// </summary>
+	private void StartBackgroundAutosave (Document document, int state)
+	{
+		Directory.CreateDirectory (session_directory);
+		string imagePath = ImagePathFor (document);
+		string[] info = Info (document);
+
+		long start = Stopwatch.GetTimestamp ();
+		OraFormat.Snapshot snapshot = OraFormat.Capture (document);
+		double captureSeconds = Stopwatch.GetElapsedTime (start).TotalSeconds;
+
+		Task write = Task.Run (() => {
+			using (snapshot) {
+				using (FileStream stream = File.Create (imagePath + PARTIAL_EXTENSION))
+					snapshot.Write (stream);
+				PublishAutosave (imagePath, info);
+			}
+		});
+
+		pending_autosave = new (document, state, captureSeconds, write);
+
+		// g_idle_add is safe from any thread; the attempt it queues runs on the main loop.
+		write.ContinueWith (_ => GLib.Functions.IdleAdd (GLib.Constants.PRIORITY_LOW, () => {
+			if (timer_id != 0 && IsEnabled)
+				ScheduleAutosave ();
+			return false;
+		}), TaskScheduler.Default);
+	}
+
+	/// <summary>Records the outcome of a background write that has completed.</summary>
+	private void FinishPendingAutosave ()
+	{
+		if (pending_autosave is not { } finished)
+			return;
+
+		pending_autosave = null;
+
+		if (finished.Write.Exception is { } failure) {
+			RecordFailure (finished.Document, failure.GetBaseException ());
+			return;
+		}
+
+		autosaved_states[finished.Document] = finished.State;
+		next_autosave_times[finished.Document] = DateTime.UtcNow.AddSeconds (
+			NextIntervalSeconds (finished.CaptureSeconds, IntervalSeconds));
+	}
+
+	/// <summary>Blocks until the background write, if any, has finished. Its failure is reported elsewhere.</summary>
+	internal void WaitForPendingAutosave ()
+	{
+		try {
+			pending_autosave?.Write.Wait ();
+		} catch (AggregateException) {
+			// FinishPendingAutosave reports it.
+		}
+	}
+
+	/// <summary>Exports on the main thread, for exporters that cannot hand their work off.</summary>
 	private void Autosave (Document document, IImageExporter exporter)
 	{
 		Directory.CreateDirectory (session_directory);
+		string imagePath = ImagePathFor (document);
 
+		long start = Stopwatch.GetTimestamp ();
+
+		exporter.Export (document, Gio.FileHelper.NewForPath (imagePath + PARTIAL_EXTENSION), chrome.MainWindow);
+		PublishAutosave (imagePath, Info (document));
+
+		next_autosave_times[document] = DateTime.UtcNow.AddSeconds (
+			NextIntervalSeconds (Stopwatch.GetElapsedTime (start).TotalSeconds, IntervalSeconds));
+	}
+
+	/// <summary>
+	/// Moves an autosave written under its temporary name into place, so a crash mid-write
+	/// cannot leave a truncated file that looks recoverable.
+	/// </summary>
+	private static void PublishAutosave (string imagePath, string[] info)
+	{
+		File.Move (imagePath + PARTIAL_EXTENSION, imagePath, overwrite: true);
+
+		// Written after the image so that an info file always describes a complete image.
+		File.WriteAllLines (Path.ChangeExtension (imagePath, INFO_EXTENSION), info);
+	}
+
+	private string ImagePathFor (Document document)
+	{
 		if (!document_slots.TryGetValue (document, out int slot)) {
 			slot = next_slot++;
 			document_slots[document] = slot;
 		}
 
-		string imagePath = Path.Combine (session_directory, $"{slot}{IMAGE_EXTENSION}");
-		string partialPath = imagePath + PARTIAL_EXTENSION;
-
-		System.Diagnostics.Stopwatch elapsed = System.Diagnostics.Stopwatch.StartNew ();
-
-		exporter.Export (document, Gio.FileHelper.NewForPath (partialPath), chrome.MainWindow);
-
-		File.Move (partialPath, imagePath, overwrite: true);
-
-		elapsed.Stop ();
-
-		next_autosave_times[document] = DateTime.UtcNow.AddSeconds (
-			NextIntervalSeconds (elapsed.Elapsed.TotalSeconds, IntervalSeconds));
-
-		// Written after the image so that an info file always describes a complete image.
-		File.WriteAllLines (
-			Path.Combine (session_directory, $"{slot}{INFO_EXTENSION}"),
-			[document.DisplayName, document.File?.GetUri () ?? string.Empty]);
+		return Path.Combine (session_directory, $"{slot}{IMAGE_EXTENSION}");
 	}
 
+	private static string[] Info (Document document)
+		=> [document.DisplayName, document.File?.GetUri () ?? string.Empty];
+
 	/// <summary>
-	/// How long to wait before autosaving a document again, given how long its last export
-	/// took. Never shorter than the configured interval, never longer than five minutes.
+	/// How long to wait before autosaving a document again, given how long its last autosave
+	/// blocked the UI. Never shorter than the configured interval, never longer than five minutes.
 	/// </summary>
 	internal static int NextIntervalSeconds (double exportSeconds, int configuredSeconds)
 	{

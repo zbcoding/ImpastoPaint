@@ -233,6 +233,54 @@ internal sealed class AutosaveResilienceTest : DocumentHarness
 		autosave.Stop ();
 	}
 
+	/// <summary>
+	/// An .ora autosave blocks the UI only to copy the document; encoding and writing run on a
+	/// worker thread. What that thread leaves behind must still be a file recovery accepts.
+	/// </summary>
+	[Test]
+	public void ABackgroundAutosaveIsRecoverable ()
+	{
+		PaintRaster (Layer (0), s => Fill (s, Red), "A");
+		AutosaveManager autosave = CreateManager ();
+
+		autosave.AutosaveDirtyDocuments (OraExporter ());
+		autosave.WaitForPendingAutosave ();
+
+		string[] images = AutosavedImages ();
+		Assert.That (images, Has.Length.EqualTo (1));
+		Assert.That (AutosaveManager.Validate (images[0]), Is.Null);
+
+		autosave.Stop ();
+	}
+
+	/// <summary>
+	/// Background writes go one at a time, so the documents after the first wait for a later
+	/// attempt. That attempt must reach them, not keep rewriting the first.
+	/// </summary>
+	[Test]
+	public void EachDirtyDocumentIsAutosavedInTurn ()
+	{
+		Document second = OpenAnotherDocument ();
+		Document.IsDirty = true;
+		second.IsDirty = true;
+		AutosaveManager autosave = CreateManager ();
+		IImageExporter exporter = OraExporter ();
+
+		autosave.AutosaveDirtyDocuments (exporter);
+		autosave.WaitForPendingAutosave ();
+		Assume.That (AutosavedImages (), Has.Length.EqualTo (1));
+
+		autosave.AutosaveDirtyDocuments (exporter);
+		autosave.WaitForPendingAutosave ();
+
+		Assert.That (AutosavedImages (), Has.Length.EqualTo (2));
+
+		autosave.Stop ();
+	}
+
+	private static IImageExporter OraExporter ()
+		=> PintaCore.ImageFormats.GetFormatByExtension ("ora")!.Exporter!;
+
 	private string[] AutosavedImages ()
 		=> Directory.GetFiles (root, "*.ora", SearchOption.AllDirectories);
 

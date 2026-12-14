@@ -370,30 +370,74 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 
 	public void Export (Document document, Gio.File file, Gtk.Window parent)
 	{
+		using Snapshot snapshot = Capture (document);
 		using GioStream file_stream = new (file.Replace ());
-		using ZipArchive archive = new (file_stream, ZipArchiveMode.Create);
-		using Pixbuf flattened = document.GetFlattenedImage ().ToPixbuf ();
-		AddMimeEntry (archive);
-		AddLayerEntries (archive, document);
-		AddStackEntry (archive, document);
-		AddTextEntry (archive, document);
-		AddShapeEntry (archive, document);
-		AddEffectEntry (archive, document);
-		AddMaskEntries (archive, document);
-		AddManifestEntry (archive, document);
-		AddMergedImage (archive, flattened);
-		AddThumbnail (archive, flattened);
+		snapshot.Write (file_stream);
 	}
 
-	private static void AddMimeEntry (ZipArchive archive)
+	/// <summary>
+	/// Copies everything an export writes out of <paramref name="document"/>, which only the main
+	/// thread may read. The PNG encoding and compression, which are most of an export's cost, are
+	/// left to <see cref="Snapshot.Write"/>, which may run on any thread.
+	/// </summary>
+	internal static Snapshot Capture (Document document)
 	{
-		byte[] mimeBytes = System.Text.Encoding.ASCII.GetBytes ("image/openraster");
-		ZipArchiveEntry mimeEntry = archive.CreateEntry ("mimetype", CompressionLevel.NoCompression);
-		using Stream mimeStream = mimeEntry.Open ();
-		mimeStream.Write (mimeBytes, 0, mimeBytes.Length);
+		Snapshot snapshot = new ();
+		try {
+			AddMimeEntry (snapshot);
+			AddLayerEntries (snapshot, document);
+			AddStackEntry (snapshot, document);
+			AddTextEntry (snapshot, document);
+			AddShapeEntry (snapshot, document);
+			AddEffectEntry (snapshot, document);
+			AddMaskEntries (snapshot, document);
+			AddManifestEntry (snapshot, document);
+			Pixbuf flattened = document.GetFlattenedImage ().ToPixbuf ();
+			snapshot.AddPng ("mergedimage.png", flattened);
+			AddThumbnail (snapshot, flattened);
+			return snapshot;
+		} catch {
+			snapshot.Dispose ();
+			throw;
+		}
 	}
 
-	private static void AddLayerEntries (ZipArchive archive, Document document)
+	/// <summary>
+	/// The entries of an .ora file, in archive order, with images still unencoded. Owns its images.
+	/// </summary>
+	internal sealed class Snapshot : IDisposable
+	{
+		private readonly List<(string Name, CompressionLevel Level, byte[]? Bytes, Pixbuf? Image)> entries = [];
+
+		public void AddBytes (string name, byte[] bytes, CompressionLevel level = CompressionLevel.Optimal)
+			=> entries.Add ((name, level, bytes, null));
+
+		/// <summary>Adds an image to be PNG-encoded on write; the snapshot takes ownership of it.</summary>
+		public void AddPng (string name, Pixbuf image)
+			=> entries.Add ((name, CompressionLevel.Optimal, null, image));
+
+		public void Write (Stream stream)
+		{
+			using ZipArchive archive = new (stream, ZipArchiveMode.Create, leaveOpen: true);
+			foreach (var (name, level, bytes, image) in entries) {
+				byte[] data = bytes ?? image!.SaveToBuffer ("png");
+				using Stream entryStream = archive.CreateEntry (name, level).Open ();
+				entryStream.Write (data, 0, data.Length);
+			}
+		}
+
+		public void Dispose ()
+		{
+			foreach (var entry in entries)
+				entry.Image?.Dispose ();
+			entries.Clear ();
+		}
+	}
+
+	private static void AddMimeEntry (Snapshot archive)
+		=> archive.AddBytes ("mimetype", System.Text.Encoding.ASCII.GetBytes ("image/openraster"), CompressionLevel.NoCompression);
+
+	private static void AddLayerEntries (Snapshot archive, Document document)
 	{
 		for (int i = 0; i < document.Layers.UserLayers.Count; i++) {
 			// Normally the base raster, so the modifier nodes written alongside it (AddEffectEntry)
@@ -413,24 +457,15 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 				? userLayer.Surface
 				: baked ?? userLayer.Composite ?? userLayer.Surface;
 
-			using Pixbuf pb = saved.ToPixbuf ();
+			archive.AddPng ($"data/layer{i}.png", saved.ToPixbuf ());
 			baked?.Dispose ();
-			byte[] buf = pb.SaveToBuffer ("png");
-			ZipArchiveEntry layerEntry = archive.CreateEntry ($"data/layer{i}.png");
-			using Stream layerStream = layerEntry.Open ();
-			layerStream.Write (buf, 0, buf.Length);
 		}
 	}
 
-	private static void AddStackEntry (ZipArchive archive, Document document)
-	{
-		byte[] userLayerBytes = GetLayerXmlData (document.Layers.UserLayers);
-		ZipArchiveEntry stackEntry = archive.CreateEntry ("stack.xml");
-		using Stream stackStream = stackEntry.Open ();
-		stackStream.Write (userLayerBytes, 0, userLayerBytes.Length);
-	}
+	private static void AddStackEntry (Snapshot archive, Document document)
+		=> archive.AddBytes ("stack.xml", GetLayerXmlData (document.Layers.UserLayers));
 
-	private static void AddTextEntry (ZipArchive archive, Document document)
+	private static void AddTextEntry (Snapshot archive, Document document)
 	{
 		IReadOnlyList<UserLayer> layers = document.Layers.UserLayers;
 		if (!layers.Any (layer => layer.TextObjects.Count > 0 && !BakesWholeLayer (layer)))
@@ -474,13 +509,10 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 
 		// ToArray, not Position/CopyTo: disposing the writer above also closed the stream
 		// it was wrapping, and a closed MemoryStream can still be read this way.
-		byte[] textXml = ms.ToArray ();
-		ZipArchiveEntry textEntry = archive.CreateEntry (TEXT_ENTRY_PATH);
-		using Stream textStream = textEntry.Open ();
-		textStream.Write (textXml, 0, textXml.Length);
+		archive.AddBytes (TEXT_ENTRY_PATH, ms.ToArray ());
 	}
 
-	private static void AddShapeEntry (ZipArchive archive, Document document)
+	private static void AddShapeEntry (Snapshot archive, Document document)
 	{
 		IReadOnlyList<UserLayer> layers = document.Layers.UserLayers;
 		if (!layers.Any (layer => layer.ShapeObjects.Count > 0 && !BakesWholeLayer (layer)))
@@ -511,10 +543,7 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 		}
 
 		// See AddTextEntry: the writer closed this stream when it was disposed.
-		byte[] shapeXml = ms.ToArray ();
-		ZipArchiveEntry shapeEntry = archive.CreateEntry (SHAPE_ENTRY_PATH);
-		using Stream shapeStream = shapeEntry.Open ();
-		shapeStream.Write (shapeXml, 0, shapeXml.Length);
+		archive.AddBytes (SHAPE_ENTRY_PATH, ms.ToArray ());
 	}
 
 	/// <summary>
@@ -615,7 +644,7 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 		return names;
 	}
 
-	private static void AddEffectEntry (ZipArchive archive, Document document)
+	private static void AddEffectEntry (Snapshot archive, Document document)
 	{
 		IReadOnlyList<UserLayer> layers = document.Layers.UserLayers;
 		if (!layers.Any (WritesEffectNodes))
@@ -684,10 +713,7 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 		}
 
 		// See AddTextEntry: the writer closed this stream when it was disposed.
-		byte[] effectXml = ms.ToArray ();
-		ZipArchiveEntry effectEntry = archive.CreateEntry (EFFECT_ENTRY_PATH);
-		using Stream effectStream = effectEntry.Open ();
-		effectStream.Write (effectXml, 0, effectXml.Length);
+		archive.AddBytes (EFFECT_ENTRY_PATH, ms.ToArray ());
 	}
 
 	// An effect this build cannot run keeps the parameter text it was loaded with, so re-saving a
@@ -704,21 +730,17 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 	/// bakes whole (an unrestorable effect swallowed its objects) is written as its composite, which
 	/// already includes the mask — no separate mask entry, or it would be masked twice.
 	/// </summary>
-	private static void AddMaskEntries (ZipArchive archive, Document document)
+	private static void AddMaskEntries (Snapshot archive, Document document)
 	{
 		for (int i = 0; i < document.Layers.UserLayers.Count; i++) {
 			UserLayer layer = document.Layers.UserLayers[i];
 			if (layer.Mask is null || BakesWholeLayer (layer))
 				continue;
 
-			using Pixbuf pb = layer.Mask.Surface.ToPixbuf ();
-			byte[] buf = pb.SaveToBuffer ("png");
 			string entryName = layer.Mask.Hidden
 				? $"data/layer{i}-mask-hidden.png"
 				: $"data/layer{i}-mask.png";
-			ZipArchiveEntry entry = archive.CreateEntry (entryName);
-			using Stream stream = entry.Open ();
-			stream.Write (buf, 0, buf.Length);
+			archive.AddPng (entryName, layer.Mask.Surface.ToPixbuf ());
 		}
 	}
 
@@ -752,7 +774,7 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 		}
 	}
 
-	private static void AddManifestEntry (ZipArchive archive, Document document)
+	private static void AddManifestEntry (Snapshot archive, Document document)
 	{
 		bool hasEffectNodes = document.Layers.UserLayers.Any (WritesEffectNodes);
 		bool hasMasks = WritesMasks (document);
@@ -777,10 +799,7 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 			writer.WriteEndElement ();
 		}
 
-		byte[] manifestXml = ms.ToArray ();
-		ZipArchiveEntry manifestEntry = archive.CreateEntry (MANIFEST_ENTRY_PATH);
-		using Stream manifestStream = manifestEntry.Open ();
-		manifestStream.Write (manifestXml, 0, manifestXml.Length);
+		archive.AddBytes (MANIFEST_ENTRY_PATH, ms.ToArray ());
 	}
 
 	private static void LoadEffectEntry (ZipArchive zipfile, Document document, Dictionary<ILayerObject, int> positions, long otherSurfaces)
@@ -1222,22 +1241,10 @@ public sealed class OraFormat : IImageImporter, IImageExporter
 		}
 	}
 
-	private static void AddMergedImage (ZipArchive archive, Pixbuf flattened)
-	{
-		byte[] mergedImageBytes = flattened.SaveToBuffer ("png");
-		ZipArchiveEntry mergedImageEntry = archive.CreateEntry ("mergedimage.png");
-		using Stream mergedImageStream = mergedImageEntry.Open ();
-		mergedImageStream.Write (mergedImageBytes, 0, mergedImageBytes.Length);
-	}
-
-	private static void AddThumbnail (ZipArchive archive, Pixbuf flattened)
+	private static void AddThumbnail (Snapshot archive, Pixbuf flattened)
 	{
 		Size newSize = GetThumbDimensions (flattened.Width, flattened.Height);
-		using Pixbuf thumb = flattened.ScaleSimple (newSize.Width, newSize.Height, InterpType.Bilinear)!; // Creates new Pixbuf
-		byte[] thumbnailBytes = thumb.SaveToBuffer ("png");
-		ZipArchiveEntry thumbnailEntry = archive.CreateEntry ("Thumbnails/thumbnail.png");
-		using Stream thumbnailStream = thumbnailEntry.Open ();
-		thumbnailStream.Write (thumbnailBytes, 0, thumbnailBytes.Length);
+		archive.AddPng ("Thumbnails/thumbnail.png", flattened.ScaleSimple (newSize.Width, newSize.Height, InterpType.Bilinear)!); // Creates new Pixbuf
 	}
 
 	private static string BlendModeToStandard (BlendMode mode)

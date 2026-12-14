@@ -12,6 +12,9 @@ Changes for the next release go here.
 
 ### Fixed
 
+- Autosave no longer freezes the app while it writes. It used to block for several seconds
+  on large images, and a stroke started during the freeze came out broken. Now only copying
+  the image blocks; encoding and writing happen in the background.
 - Add-ins with translated names, such as Night Vision and Block Brush, load again when Impasto
   is started with a `C` or `POSIX` locale instead of failing with an error dialog.
 

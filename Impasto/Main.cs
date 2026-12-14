@@ -27,6 +27,7 @@
 using System;
 using System.Collections.Generic;
 using System.CommandLine;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Pinta.Core;
@@ -45,6 +46,13 @@ internal sealed class MainClass
 		LegacyFlatpakDataMigration.Run ();
 
 		string locale_dir = Path.Combine (SystemManager.GetDataRootDirectory (), "locale");
+
+		// A C/POSIX locale gives .NET the invariant culture, whose empty name makes Mono.Addins throw
+		// while localizing an add-in's strings, so those add-ins fail to load. Such a locale names no
+		// language, and the UI is shown in English for it anyway.
+		if (CultureInfo.CurrentCulture.Name.Length == 0)
+			CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture =
+				CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo ("en-US");
 
 		try {
 			Translations.Init ("impasto", locale_dir);

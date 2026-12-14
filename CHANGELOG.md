@@ -10,6 +10,11 @@ entries, is upstream Pinta work; the Impasto sections cover changes made in this
 
 Changes for the next release go here.
 
+### Fixed
+
+- Add-ins with translated names, such as Night Vision and Block Brush, load again when Impasto
+  is started with a `C` or `POSIX` locale instead of failing with an error dialog.
+
 ## Impasto - [0.8.1](https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.8.1) - 2026-12-07
 
 ### Added

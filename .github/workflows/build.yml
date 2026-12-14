@@ -196,7 +196,7 @@ jobs:
     # Build for both intel and arm64
     strategy:
       matrix:
-        build: [ { dotnet_rid: osx-arm64, lib_path: "/opt/homebrew/lib", runner: macos-15 }, { dotnet_rid: osx-x64, lib_path: "/usr/local/lib", runner: macos-15-intel }]
+        build: [ { dotnet_rid: osx-arm64, lib_path: "/opt/homebrew/lib", runner: macos-15 }, { dotnet_rid: osx-x64, lib_path: "/usr/local/lib", runner: macos-15-intel, homebrew_core_commit: 229d435d9fc7d166b417e94ce66db01d6b34cf97 }]
 
     name: build-macos (${{matrix.build.dotnet_rid}})
 
@@ -208,10 +208,24 @@ jobs:
       uses: actions/setup-dotnet@v6
       with:
         dotnet-version: ${{env.DOTNET_VERSION}}
+    # ponytail: Homebrew builds no new Intel bottles since its 7.0 release, so current
+    # homebrew-core compiles the GTK stack (LLVM, Rust and ~45 more) from source, past the
+    # job's 6-hour limit. The Intel job pins homebrew-core to its last state with Intel
+    # bottles, so its GTK and libadwaita stay at those versions. Homebrew ends Intel support
+    # and GitHub drops Intel runners in 2027; then move this build to MacPorts or drop it.
+    - name: Pin Homebrew formulae
+      if: matrix.build.homebrew_core_commit
+      run: |
+        core="$(brew --repository)/Library/Taps/homebrew/homebrew-core"
+        git init -q "$core"
+        git -C "$core" fetch -q --depth 1 https://github.com/Homebrew/homebrew-core.git ${{matrix.build.homebrew_core_commit}}
+        git -C "$core" checkout -q --force FETCH_HEAD
     - name: Install Dependencies
       env:
         # Work around webp-pixbuf-loader issue: https://github.com/Homebrew/homebrew-core/issues/139497
         HOMEBREW_NO_INSTALL_FROM_API: 1
+        # Keep a pinned homebrew-core where the step above left it.
+        HOMEBREW_NO_AUTO_UPDATE: 1
       run: brew install libadwaita adwaita-icon-theme gettext webp-pixbuf-loader libavif
     - name: Build
       run: dotnet build Pinta.sln -c Release

@@ -174,7 +174,9 @@ internal sealed partial class PintaCanvas
 		queued_update_id = GLib.Functions.IdleAdd (GLib.Constants.PRIORITY_DEFAULT, () => {
 			// Cleared first: the source is done either way, and a throwing update must not block the next.
 			queued_update_id = 0;
+			long start = System.Diagnostics.Stopwatch.GetTimestamp ();
 			UpdateCanvas ();
+			Pinta.CanvasWindow.RecordPerfCanvasUpdate (start);
 			return false;
 		});
 	}

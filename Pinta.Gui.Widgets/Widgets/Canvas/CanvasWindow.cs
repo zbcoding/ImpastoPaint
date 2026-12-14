@@ -238,6 +238,7 @@ public sealed partial class CanvasWindow
 		Cairo.Color? canvasSurroundColor)
 	{
 		canvas.Configure (tools, document, canvasGrid);
+		StartPerfProbe ();
 		CanvasSurroundColor = canvasSurroundColor;
 
 		// Also update if the view size changed without affecting the size of

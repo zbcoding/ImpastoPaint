@@ -1,5 +1,6 @@
 # Pinta Project history
 
+Impasto started as a fork of the [Pinta Project](https://github.com/PintaProject/Pinta).
 Releases below were made by the Pinta Project before the Impasto fork.
 
 ## [3.1.2](https://github.com/PintaProject/Pinta/release/tag/3.1.2) - 2026/03/29

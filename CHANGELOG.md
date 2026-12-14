@@ -10,11 +10,6 @@ entries, is upstream Pinta work; the Impasto sections cover changes made in this
 
 Changes for the next release go here.
 
-### Fixed
-
-- GTK no longer warns "Locale not supported by C library" at startup and falls back to the
-  C locale.
-
 ## Impasto - [0.8.2](https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.8.2) - 2026-12-14
 
 ### Changed
@@ -25,6 +20,8 @@ Changes for the next release go here.
 
 ### Fixed
 
+- GTK no longer warns "Locale not supported by C library" at startup and falls back to the
+  C locale.
 - Autosave no longer freezes the app while it writes. It used to block for several seconds
   on large images, and a stroke started during the freeze came out broken. Now only copying
   the image blocks; encoding and writing happen in the background.

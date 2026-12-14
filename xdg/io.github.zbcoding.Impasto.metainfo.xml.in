@@ -51,6 +51,12 @@
     <binary>impasto</binary>
   </provides>
   <releases>
+    <release version="0.8.2" date="2026-12-14">
+      <url>https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.8.2</url>
+      <description>
+        <p>Brush strokes are smoother on Linux, autosave no longer freezes the app on large images, and add-ins load again under a C or POSIX locale.</p>
+      </description>
+    </release>
     <release version="0.8.1" date="2026-12-07">
       <url>https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.8.1</url>
       <description>

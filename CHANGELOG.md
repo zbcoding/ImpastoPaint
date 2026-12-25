@@ -4,7 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## Impasto - [Unreleased](https://github.com/zbcoding/ImpastoPaint/compare/v0.8.2...main)
 
-Changes for the next release go here.
+### Fixed
+
+- Thin dark horizontal lines no longer appear over transparent areas of the canvas while
+  painting or erasing at a fractional display scale.
+- At zoom levels such as 110%, 125% and 150%, one-pixel details no longer change width beside a
+  brush stroke at a fractional display scale.
 
 ## Impasto - [0.8.2](https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.8.2) - 2026-12-14
 

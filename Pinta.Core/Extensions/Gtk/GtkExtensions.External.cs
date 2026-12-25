@@ -49,10 +49,11 @@ partial class GtkExtensions
 	[LibraryImport (GTK_LIBRARY_NAME, EntryPoint = "gtk_snapshot_set_snap")]
 	private static partial void SnapshotSetSnap (IntPtr snapshot, uint snap);
 
+	private const uint GSK_RECT_SNAP_NONE = 0;
 	private const uint GSK_RECT_SNAP_ROUND = 0x03030303;
 
 	/// <summary>
-	/// Whether <see cref="SetSnapRound"/> is available (GTK 4.24 or later).
+	/// Whether <see cref="SetSnapRound"/> and <see cref="SetSnapNone"/> are available (GTK 4.24 or later).
 	/// </summary>
 	public static bool SupportsSnapshotSnap => Gtk.Functions.GetMajorVersion () > 4 || Gtk.Functions.GetMinorVersion () >= 24;
 
@@ -63,4 +64,11 @@ partial class GtkExtensions
 	/// </summary>
 	public static void SetSnapRound (this Gtk.Snapshot snapshot)
 		=> SnapshotSetSnap (snapshot.Handle.DangerousGetHandle (), GSK_RECT_SNAP_ROUND);
+
+	/// <summary>
+	/// Undoes <see cref="SetSnapRound"/> for content appended afterwards, e.g. inside a clip that stays snapped.
+	/// Requires <see cref="SupportsSnapshotSnap"/>.
+	/// </summary>
+	public static void SetSnapNone (this Gtk.Snapshot snapshot)
+		=> SnapshotSetSnap (snapshot.Handle.DangerousGetHandle (), GSK_RECT_SNAP_NONE);
 }

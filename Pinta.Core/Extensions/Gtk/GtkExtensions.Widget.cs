@@ -459,8 +459,17 @@ partial class GtkExtensions
 	/// <summary>
 	/// Helper method for displaying a repeated tiling texture.
 	/// </summary>
+	/// <remarks>
+	/// When GTK repaints a strip shorter than one tile, it draws each row of tiles separately. Unless a
+	/// tile is a whole number of device pixels, the rows meet in a half-covered pixel, which leaves a
+	/// thin line of whatever is underneath until that spot is repainted. Hence the snapping.
+	/// </remarks>
 	public static void AppendRepeatingTexture (this Gtk.Snapshot snapshot, Gdk.Texture texture, Graphene.Rect bounds)
 	{
+		snapshot.Save ();
+		if (SupportsSnapshotSnap)
+			snapshot.SetSnapRound ();
+
 		snapshot.PushRepeat (bounds, childBounds: null);
 
 		Graphene.Rect patternBounds = Graphene.Rect.Alloc ();
@@ -468,6 +477,7 @@ partial class GtkExtensions
 		snapshot.AppendTexture (texture, patternBounds);
 
 		snapshot.Pop ();
+		snapshot.Restore ();
 	}
 }
 

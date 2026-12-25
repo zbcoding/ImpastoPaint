@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 using Pinta.Core;
 
 namespace Pinta.Gui.Widgets;
@@ -13,7 +14,9 @@ namespace Pinta.Gui.Widgets;
 /// At a fractional display scale GTK fades the outermost device pixel of a scaled texture, which
 /// would leave a grid of faint seams. So each tile's texture also holds a few pixels of its
 /// neighbours, and is clipped back to the tile's own bounds snapped to whole device pixels: the
-/// faded margin falls outside the clip, and adjacent clips meet exactly.
+/// faded margin falls outside the clip, and adjacent clips meet exactly. Tiles at the image's edge
+/// repeat its border pixels there: GTK samples a texture whose own edge is visible from a different
+/// origin, so without the margin those tiles would look different in a partial repaint.
 /// </remarks>
 internal sealed class CanvasTextureTiles
 {
@@ -24,6 +27,13 @@ internal sealed class CanvasTextureTiles
 	/// most a couple of logical pixels, i.e. at most two image pixels at zoom 1 and above.
 	/// </summary>
 	private const int OVERLAP = 4;
+
+	/// <summary>
+	/// Logical pixels a zoomed-in texture is shifted by. At zooms such as 110% or 150% some screen
+	/// pixels fall exactly between two image pixels, and which one they show would depend on the area
+	/// being repainted, so a one-pixel line could change width beside a stroke.
+	/// </summary>
+	private const float NEAREST_SAMPLING_SHIFT = 1 / 128f;
 
 	private readonly bool snap_edges;
 	private readonly int tile_size;
@@ -44,8 +54,9 @@ internal sealed class CanvasTextureTiles
 		columns = (imageSize.Width + tile_size - 1) / tile_size;
 		rows = (imageSize.Height + tile_size - 1) / tile_size;
 		tiles = new Gdk.Texture?[columns * rows];
-		int maxTextureSize = tile_size + 2 * OVERLAP;
-		tile_bytes = new byte[Math.Min (maxTextureSize, imageSize.Width) * Math.Min (maxTextureSize, imageSize.Height) * 4];
+		int maxTextureWidth = Math.Min (tile_size, imageSize.Width) + 2 * OVERLAP;
+		int maxTextureHeight = Math.Min (tile_size, imageSize.Height) + 2 * OVERLAP;
+		tile_bytes = new byte[maxTextureWidth * maxTextureHeight * 4];
 	}
 
 	/// <summary>
@@ -107,12 +118,19 @@ internal sealed class CanvasTextureTiles
 	/// texture node is drawn through an offscreen at fractional display scales, whose faded
 	/// margin grows beyond <see cref="OVERLAP"/> when zoomed out.
 	/// </summary>
-	private static void AppendTexture (Gtk.Snapshot snapshot, Gdk.Texture texture, Gsk.ScalingFilter filter, Graphene.Rect bounds)
+	private void AppendTexture (Gtk.Snapshot snapshot, Gdk.Texture texture, Gsk.ScalingFilter filter, Graphene.Rect bounds)
 	{
-		if (filter == Gsk.ScalingFilter.Linear)
+		if (filter == Gsk.ScalingFilter.Linear) {
 			snapshot.AppendTexture (texture, bounds);
-		else
-			snapshot.AppendScaledTexture (texture, filter, bounds);
+			return;
+		}
+
+		// Snapping the texture too would round the shift away; the enclosing clip stays snapped.
+		if (snap_edges)
+			snapshot.SetSnapNone ();
+
+		bounds.Offset (-NEAREST_SAMPLING_SHIFT, -NEAREST_SAMPLING_SHIFT);
+		snapshot.AppendScaledTexture (texture, filter, bounds);
 	}
 
 	private static void SetViewBounds (Graphene.Rect target, RectangleI imageBounds, Graphene.Rect viewBounds, float scaleX, float scaleY)
@@ -136,14 +154,22 @@ internal sealed class CanvasTextureTiles
 	}
 
 	private RectangleI TextureBounds (int column, int row)
-		=> TileBounds (column, row).Inflated (OVERLAP, OVERLAP).Intersect (new RectangleI (PointI.Zero, ImageSize));
+		=> TileBounds (column, row).Inflated (OVERLAP, OVERLAP);
 
 	private Gdk.Texture CreateTexture (ReadOnlySpan<byte> pixels, int stride, RectangleI bounds)
 	{
 		int rowBytes = bounds.Width * 4;
+		RectangleI inside = bounds.Intersect (new RectangleI (PointI.Zero, ImageSize));
+		int leftMargin = inside.X - bounds.X;
+
 		for (int y = 0; y < bounds.Height; y++) {
-			ReadOnlySpan<byte> sourceRow = pixels.Slice ((bounds.Y + y) * stride + bounds.X * 4, rowBytes);
-			sourceRow.CopyTo (tile_bytes.AsSpan (y * rowBytes, rowBytes));
+			int sourceY = Math.Clamp (bounds.Y + y, 0, ImageSize.Height - 1);
+			ReadOnlySpan<uint> sourceRow = MemoryMarshal.Cast<byte, uint> (pixels.Slice (sourceY * stride + inside.X * 4, inside.Width * 4));
+			Span<uint> tileRow = MemoryMarshal.Cast<byte, uint> (tile_bytes.AsSpan (y * rowBytes, rowBytes));
+
+			tileRow[..leftMargin].Fill (sourceRow[0]);
+			sourceRow.CopyTo (tileRow[leftMargin..]);
+			tileRow[(leftMargin + inside.Width)..].Fill (sourceRow[^1]);
 		}
 
 		Gdk.MemoryTextureBuilder builder = Gdk.MemoryTextureBuilder.New ();

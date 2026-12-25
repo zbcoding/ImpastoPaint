@@ -239,6 +239,7 @@ public sealed partial class CanvasWindow
 	{
 		canvas.Configure (tools, document, canvasGrid);
 		StartPerfProbe ();
+		StartRepaintProbe ();
 		CanvasSurroundColor = canvasSurroundColor;
 
 		// Also update if the view size changed without affecting the size of

@@ -220,6 +220,11 @@ jobs:
         git init -q "$core"
         git -C "$core" fetch -q --depth 1 https://github.com/Homebrew/homebrew-core.git ${{matrix.build.homebrew_core_commit}}
         git -C "$core" checkout -q --force FETCH_HEAD
+    # Homebrew 7.0.21 fails with "No such keg" when `brew install` itself has to tap
+    # homebrew-core, which HOMEBREW_NO_INSTALL_FROM_API below makes it do.
+    - name: Tap Homebrew formulae
+      if: ${{ !matrix.build.homebrew_core_commit }}
+      run: brew tap --force homebrew/core
     - name: Install Dependencies
       env:
         # Work around webp-pixbuf-loader issue: https://github.com/Homebrew/homebrew-core/issues/139497

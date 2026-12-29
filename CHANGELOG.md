@@ -2,7 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
-## Impasto - [Unreleased](https://github.com/zbcoding/ImpastoPaint/compare/v0.8.2...main)
+## Impasto - [Unreleased](https://github.com/zbcoding/ImpastoPaint/compare/v0.8.3...main)
+
+Changes for the next release go here.
+
+## Impasto - [0.8.3](https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.8.3) - 2026-12-29
 
 ### Fixed
 

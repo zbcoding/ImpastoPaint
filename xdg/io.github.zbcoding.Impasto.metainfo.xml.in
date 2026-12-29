@@ -51,6 +51,12 @@
     <binary>impasto</binary>
   </provides>
   <releases>
+    <release version="0.8.3" date="2026-12-29">
+      <url>https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.8.3</url>
+      <description>
+        <p>Painting and erasing at a fractional display scale no longer leaves thin dark lines on the canvas or changes the width of fine details beside a stroke.</p>
+      </description>
+    </release>
     <release version="0.8.2" date="2026-12-14">
       <url>https://github.com/zbcoding/ImpastoPaint/releases/tag/v0.8.2</url>
       <description>

@@ -21,7 +21,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 00:18-0600\n"
+"POT-Creation-Date: 2026-12-29 01:03-0600\n"
 "PO-Revision-Date: 2026-03-18 00:23+0000\n"
 "Last-Translator: Baurzhan Muftakhidinov <baurthefirst@gmail.com>\n"
 "Language-Team: Kazakh\n"
@@ -1302,7 +1302,7 @@ msgstr "Эллипс түрінде ерекшелеу"
 msgid "Emboss"
 msgstr "Бедер"
 
-#: ../Impasto/Main.cs:69
+#: ../Impasto/Main.cs:79
 msgid "Enable additional logging or behavior changes for debugging"
 msgstr ""
 "Мәселелерді шешу үшін қосымша логтауды немесе мінез-құлық өзгерістерін іске "
@@ -1419,7 +1419,7 @@ msgstr ""
 msgid "File a Bug"
 msgstr "Қате туралы хабарлау"
 
-#: ../Impasto/Main.cs:64
+#: ../Impasto/Main.cs:74
 msgid "Files to open"
 msgstr "Ашылатын файлдар"
 
@@ -1874,7 +1874,7 @@ msgid "Image too large"
 msgstr "Сурет тым үлкен"
 
 #: ../xdg/io.github.zbcoding.Impasto.desktop.in.h:1
-#: ../Impasto/Actions/Help/AboutDialogAction.cs:67 ../Impasto/Main.cs:73
+#: ../Impasto/Actions/Help/AboutDialogAction.cs:67 ../Impasto/Main.cs:83
 #: ../Impasto/MainWindow.cs:70
 msgid "Impasto"
 msgstr ""
@@ -2845,7 +2845,7 @@ msgstr ""
 msgid "Number of Cells"
 msgstr "Ұяшықтар саны"
 
-#: ../Impasto/Main.cs:58
+#: ../Impasto/Main.cs:68
 msgid "Number of threads to use for rendering"
 msgstr "Рендеринг үшін пайдаланылатын ағындар саны"
 
@@ -4432,20 +4432,20 @@ msgstr ""
 msgid "The file had no keyboard shortcuts to import."
 msgstr ""
 
-#: ../Pinta.Core/Managers/AutosaveManager.cs:577
+#: ../Pinta.Core/Managers/AutosaveManager.cs:670
 msgid "The file is damaged or incomplete."
 msgstr ""
 
-#: ../Pinta.Core/Managers/AutosaveManager.cs:546
+#: ../Pinta.Core/Managers/AutosaveManager.cs:639
 msgid "The file is empty."
 msgstr ""
 
-#: ../Pinta.Core/Managers/AutosaveManager.cs:561
+#: ../Pinta.Core/Managers/AutosaveManager.cs:654
 msgid "The file is missing its layer information."
 msgstr ""
 
-#: ../Pinta.Core/Managers/AutosaveManager.cs:553
-#: ../Pinta.Core/Managers/AutosaveManager.cs:557
+#: ../Pinta.Core/Managers/AutosaveManager.cs:646
+#: ../Pinta.Core/Managers/AutosaveManager.cs:650
 msgid "The file is not an OpenRaster image."
 msgstr ""
 
@@ -4457,7 +4457,7 @@ msgstr "Файл жарамсыз немесе бүлінген кеңейту �
 msgid "The file no longer exists, or cannot be read."
 msgstr ""
 
-#: ../Pinta.Core/Managers/AutosaveManager.cs:543
+#: ../Pinta.Core/Managers/AutosaveManager.cs:636
 msgid "The file no longer exists."
 msgstr ""
 

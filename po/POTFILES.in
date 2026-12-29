@@ -187,6 +187,7 @@ Pinta.Core/Classes/ScaleFactor.cs
 Pinta.Core/Classes/Scanline.cs
 Pinta.Core/Classes/SelectionModeHandler.cs
 Pinta.Core/Classes/SplineInterpolator.cs
+Pinta.Core/Classes/StartupDefaults.cs
 Pinta.Core/Classes/SurfaceDiff.cs
 Pinta.Core/Classes/ToolOption/IntegerOption.cs
 Pinta.Core/Classes/ToolOption/ToolOption.cs
@@ -408,6 +409,8 @@ Pinta.Gui.Widgets/Widgets/AnglePickerGraphic.cs
 Pinta.Gui.Widgets/Widgets/AnglePickerWidget.cs
 Pinta.Gui.Widgets/Widgets/Canvas/CanvasRenderer.cs
 Pinta.Gui.Widgets/Widgets/Canvas/CanvasTextureTiles.cs
+Pinta.Gui.Widgets/Widgets/Canvas/CanvasWindow.PerfProbe.cs
+Pinta.Gui.Widgets/Widgets/Canvas/CanvasWindow.RepaintProbe.cs
 Pinta.Gui.Widgets/Widgets/Canvas/CanvasWindow.cs
 Pinta.Gui.Widgets/Widgets/Canvas/PintaCanvas.cs
 Pinta.Gui.Widgets/Widgets/Canvas/SelectionMissTracker.cs

@@ -21,7 +21,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pinta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 00:18-0600\n"
+"POT-Creation-Date: 2026-12-29 01:03-0600\n"
 "PO-Revision-Date: 2021-12-31 16:38+0000\n"
 "Last-Translator: abuyop <Unknown>\n"
 "Language-Team: Malay\n"
@@ -1296,7 +1296,7 @@ msgstr "Pilih Elips"
 msgid "Emboss"
 msgstr "Cetak Timbul"
 
-#: ../Impasto/Main.cs:69
+#: ../Impasto/Main.cs:79
 msgid "Enable additional logging or behavior changes for debugging"
 msgstr ""
 
@@ -1411,7 +1411,7 @@ msgstr ""
 msgid "File a Bug"
 msgstr "Laporkan Pepijat"
 
-#: ../Impasto/Main.cs:64
+#: ../Impasto/Main.cs:74
 msgid "Files to open"
 msgstr ""
 
@@ -1866,7 +1866,7 @@ msgid "Image too large"
 msgstr "Imej terlalu besar"
 
 #: ../xdg/io.github.zbcoding.Impasto.desktop.in.h:1
-#: ../Impasto/Actions/Help/AboutDialogAction.cs:67 ../Impasto/Main.cs:73
+#: ../Impasto/Actions/Help/AboutDialogAction.cs:67 ../Impasto/Main.cs:83
 #: ../Impasto/MainWindow.cs:70
 msgid "Impasto"
 msgstr ""
@@ -2794,7 +2794,7 @@ msgstr ""
 msgid "Number of Cells"
 msgstr ""
 
-#: ../Impasto/Main.cs:58
+#: ../Impasto/Main.cs:68
 msgid "Number of threads to use for rendering"
 msgstr ""
 
@@ -4381,20 +4381,20 @@ msgstr ""
 msgid "The file had no keyboard shortcuts to import."
 msgstr ""
 
-#: ../Pinta.Core/Managers/AutosaveManager.cs:577
+#: ../Pinta.Core/Managers/AutosaveManager.cs:670
 msgid "The file is damaged or incomplete."
 msgstr ""
 
-#: ../Pinta.Core/Managers/AutosaveManager.cs:546
+#: ../Pinta.Core/Managers/AutosaveManager.cs:639
 msgid "The file is empty."
 msgstr ""
 
-#: ../Pinta.Core/Managers/AutosaveManager.cs:561
+#: ../Pinta.Core/Managers/AutosaveManager.cs:654
 msgid "The file is missing its layer information."
 msgstr ""
 
-#: ../Pinta.Core/Managers/AutosaveManager.cs:553
-#: ../Pinta.Core/Managers/AutosaveManager.cs:557
+#: ../Pinta.Core/Managers/AutosaveManager.cs:646
+#: ../Pinta.Core/Managers/AutosaveManager.cs:650
 msgid "The file is not an OpenRaster image."
 msgstr ""
 
@@ -4406,7 +4406,7 @@ msgstr ""
 msgid "The file no longer exists, or cannot be read."
 msgstr ""
 
-#: ../Pinta.Core/Managers/AutosaveManager.cs:543
+#: ../Pinta.Core/Managers/AutosaveManager.cs:636
 msgid "The file no longer exists."
 msgstr ""
 

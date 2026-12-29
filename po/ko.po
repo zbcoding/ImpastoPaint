@@ -21,7 +21,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pinta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 00:18-0600\n"
+"POT-Creation-Date: 2026-12-29 01:03-0600\n"
 "PO-Revision-Date: 2026-04-07 03:55+0000\n"
 "Last-Translator: VenusGirl <VenusGirl@outlook.com>\n"
 "Language-Team: Korean\n"
@@ -1300,7 +1300,7 @@ msgstr "타원 선택"
 msgid "Emboss"
 msgstr "엠보싱"
 
-#: ../Impasto/Main.cs:69
+#: ../Impasto/Main.cs:79
 msgid "Enable additional logging or behavior changes for debugging"
 msgstr "디버깅을 위해 추가 로깅 또는 동작 변경 활성화"
 
@@ -1415,7 +1415,7 @@ msgstr ""
 msgid "File a Bug"
 msgstr "버그 파일"
 
-#: ../Impasto/Main.cs:64
+#: ../Impasto/Main.cs:74
 msgid "Files to open"
 msgstr "열어야 할 파일"
 
@@ -1871,7 +1871,7 @@ msgid "Image too large"
 msgstr "너무 큰 이미지"
 
 #: ../xdg/io.github.zbcoding.Impasto.desktop.in.h:1
-#: ../Impasto/Actions/Help/AboutDialogAction.cs:67 ../Impasto/Main.cs:73
+#: ../Impasto/Actions/Help/AboutDialogAction.cs:67 ../Impasto/Main.cs:83
 #: ../Impasto/MainWindow.cs:70
 msgid "Impasto"
 msgstr ""
@@ -2835,7 +2835,7 @@ msgstr ""
 msgid "Number of Cells"
 msgstr "셀의 수"
 
-#: ../Impasto/Main.cs:58
+#: ../Impasto/Main.cs:68
 msgid "Number of threads to use for rendering"
 msgstr "렌더링에 사용할 스레드 수"
 
@@ -4420,20 +4420,20 @@ msgstr ""
 msgid "The file had no keyboard shortcuts to import."
 msgstr ""
 
-#: ../Pinta.Core/Managers/AutosaveManager.cs:577
+#: ../Pinta.Core/Managers/AutosaveManager.cs:670
 msgid "The file is damaged or incomplete."
 msgstr ""
 
-#: ../Pinta.Core/Managers/AutosaveManager.cs:546
+#: ../Pinta.Core/Managers/AutosaveManager.cs:639
 msgid "The file is empty."
 msgstr ""
 
-#: ../Pinta.Core/Managers/AutosaveManager.cs:561
+#: ../Pinta.Core/Managers/AutosaveManager.cs:654
 msgid "The file is missing its layer information."
 msgstr ""
 
-#: ../Pinta.Core/Managers/AutosaveManager.cs:553
-#: ../Pinta.Core/Managers/AutosaveManager.cs:557
+#: ../Pinta.Core/Managers/AutosaveManager.cs:646
+#: ../Pinta.Core/Managers/AutosaveManager.cs:650
 msgid "The file is not an OpenRaster image."
 msgstr ""
 
@@ -4445,7 +4445,7 @@ msgstr "해당 파일은 유효하지 않거나 손상된 확장 패키지일 �
 msgid "The file no longer exists, or cannot be read."
 msgstr ""
 
-#: ../Pinta.Core/Managers/AutosaveManager.cs:543
+#: ../Pinta.Core/Managers/AutosaveManager.cs:636
 msgid "The file no longer exists."
 msgstr ""
 

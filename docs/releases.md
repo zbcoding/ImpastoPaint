@@ -2,8 +2,9 @@
 
 A release is a `v*` tag pushed to `main`. The tag triggers `.github/workflows/build.yml`,
 whose `release` job builds every platform and runs
-`gh release create <tag> out/* --generate-notes`. Everything below prepares `main` so that
-tag produces a correct release and a correct store listing.
+`gh release create`. The release's notes are `.github/release-notes.md` followed by GitHub's
+generated changelog. Everything below prepares `main` so that tag produces a correct release
+and a correct store listing.
 
 Do the file edits on a worktree branch and land them on `main` the normal way
 (see AGENTS.md); tag only once `main` carries all of them.
@@ -35,6 +36,16 @@ The `[Unreleased]` section is the release notes; cutting the release just stamps
       `## Impasto - [X.Y.Z](https://github.com/zbcoding/ImpastoPaint/releases/tag/vX.Y.Z) - YYYY-MM-DD`.
 - [ ] Add a fresh `## Impasto - [Unreleased](.../compare/vX.Y.Z...main)` above it, with the
       line `Changes for the next release go here.`
+
+### GitHub release notes
+
+`.github/release-notes.md` opens every GitHub release: the Flatpak app ID change, which file to
+download, and which Linux build to take. Edit that file, not the published release, so the next
+release keeps the change.
+
+- [ ] Its file names, glibc and GTK versions and distribution lists still match the builds.
+- [ ] Keep each paragraph and list item on one line; GitHub shows line breaks in release notes
+      as written.
 
 ## 4. AppStream metainfo
 
@@ -85,7 +96,8 @@ v0.1.1.
 
 ## 7. Verify the GitHub release
 
-- [ ] `gh release view vX.Y.Z` — not a draft, not a prerelease, notes generated.
+- [ ] `gh release view vX.Y.Z` — not a draft, not a prerelease, and the notes are
+      `.github/release-notes.md` followed by the generated changelog.
 - [ ] Seven assets: `Impasto-linux-dotnet-*.zip`, `Impasto-x86_64.flatpak`,
       `Impasto-x86_64.AppImage`,
       `Impasto-osx-arm64-unsigned.dmg`, `Impasto-osx-x64-unsigned.dmg`,
@@ -93,7 +105,7 @@ v0.1.1.
 - [ ] The macOS `.dmg` files are unsigned; say so wherever users are pointed at them.
 - [ ] The AppImage bundles the build host's GTK and inherits its glibc as a floor. The
       `build-appimage` job prints both on every run; if the floor moved, say so wherever users
-      are pointed at the image.
+      are pointed at the image, `.github/release-notes.md` included.
 - [ ] Do not rename or drop `Impasto-linux-dotnet-*.zip` — flatpark matches it with
       `^Impasto-linux-dotnet-.*\.zip$`.
 - [ ] The site's download button shows `vX.Y.Z`. It reads `configure.ac` at build time, and the
